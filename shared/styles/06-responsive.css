@@ -1,0 +1,354 @@
+/* ==========================================================
+   Адаптивность
+   Раскладка секции зависит от ширины её контейнера (container queries), а не от ширины экрана:
+   - wrap — .wrap внутри main (ширина контента секции: экран минус 2 × --pad, не больше 1600px);
+   - hero — секция Hero Banner (на всю ширину экрана, пороги равны ширине экрана);
+   - ftr — футер (на всю ширину экрана).
+   Медиа-запросы по ширине экрана — только для всей страницы: --pad, шапка (02-header.css), подменю, крошки.
+   Медиа-запросы по способу ввода — для того, что делают только для пальца: ленты карточек с прокруткой вбок,
+   скрытые стрелки слайдеров. С мышью при любой ширине — обычная сетка и стрелки.
+
+   Пороги контейнера wrap (ширина контента) и ширина экрана, которой они соответствуют:
+   ≤1360 — экран до 1440; ≤1286 — до 1366; ≤1120 — до 1200; ≤1020 — до 1100; ≤976 — до 1024 (и 1025–1056: там --pad уже 40px);
+   ≤944 — до 992; ≤911 — до 959 (планшет: колонки друг под другом); ≤852 — до 900; ≤700 — телефон; ≤568 — до 600; ≤408 — до 440.
+   Контент на экране 1025px (945px) уже, чем на 1024px (976px): --pad меняется с 24 на 40px, поэтому пороги между 945 и 976 не используем.
+   Полоса прокрутки на компьютере отнимает ещё 15–19px: на 768px контент 701–720px. Телефонный порог — 700, чтобы планшет 768px
+   всегда оставался планшетом (телефоны — до 430px, им порог не мешает).
+   Пороги в стилях записаны в rem (px / 16, при обычном размере шрифта то же самое): 700px = 43.75rem, 911px = 56.9375rem, 959px = 59.9375rem,
+   767px = 47.9375rem, 1024px = 64rem. При увеличенном шрифте браузера раскладка раньше переходит на планшетную и телефонную — так и задумано.
+   Названия: десктоп — большие экраны; ноутбук — от 960px примерно до 1440px; мобильная версия — экран до 959px (планшеты и телефоны,
+   вертикально и горизонтально); узкий телефон — до 767px, только когда об этом сказано отдельно.
+   ========================================================== */
+main .wrap{container:wrap / inline-size}
+.subnav .wrap{container-type:normal}
+.hero-d{container:hero / inline-size}
+.ftr{container:ftr / inline-size}
+.gal{container:gal / inline-size}
+/* Колонки сеток, «Цифр» и «Шагов» — контейнеры col. В узкой колонке строки плотнее, плавно, без порога:
+   добавка к размеру шрифта растёт от --leading-narrow (4px) при ширине колонки 180px до обычной (8px у текста) при 260px — 5cqi − 5px.
+   --lh и --lh-s объявлены заново на колонке: cqi считается у элемента, где стоит var(), то есть от ширины колонки.
+   Текст без своей высоты строки наследует готовое число от родителя, поэтому ему --lh задан напрямую (через :where — не перебивает правила с классами) */
+.stat,.grid > *,.steps > *{container:col / inline-size;
+  --lh:calc(1em + clamp(var(--leading-narrow),5cqi - .3125rem,var(--leading)));
+  --lh-s:calc(1em + clamp(var(--leading-narrow),5cqi - .3125rem,var(--leading-s)))}
+:where(.stat,.grid > *,.steps > *) :where(p,span,li,figcaption,small):where(:not(.ms)){line-height:var(--lh)}
+/* заголовки карточек и шагов — от ширины колонки (--h3-col, --h4-col в 01-base.css); :where — правила с классами важнее */
+:where(.grid > *,.steps > *) :is(h3,.h3){font-size:var(--h3-col)}
+:where(.grid > *,.steps > *) :is(h4,.h4){font-size:var(--h4-col)} /* после h3: у <h3 class="h4"> размер h4 */
+
+/* ---------- Низкий экран (горизонтальный телефон, высота до 480px): шапка компактная, подменю не закрепляется ---------- */
+@media (max-height:30rem){
+  :root{--hdr-h:var(--hdr-stuck)}
+  .subnav{position:relative;top:auto}
+}
+
+/* ---------- Отступ от краёв страницы ---------- */
+@media (max-width:64rem){:root{--pad-base:1.5rem}}
+@media (max-width:47.9375rem){
+  :root{--pad-base:1rem}
+  /* на телефоне текст, кроме заголовков h1–h4 и крупных цифр, не крупнее 16px: --fs-l плавный и до 768px равен 16px (01-base.css) */
+  .hx-s-field input,main .geo-find input{font-size:var(--fs-m)}
+}
+
+@container wrap (max-width:70rem){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .ann-box{grid-template-columns:1fr 1fr}
+}
+/* планшет: колонки друг под другом, карточки по две */
+@container wrap (max-width:56.9375rem){
+  .ha-top,.it,.lead-sec,.partner{grid-template-columns:1fr}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr))}
+  .slider-track{grid-auto-columns:calc((100% - var(--sp-24))/2)}
+  .ha-top{gap:var(--sp-24)}
+  .rv{grid-template-columns:minmax(0,1fr);gap:var(--sp-32)}
+  .rv-side{padding-top:0}
+  .toc-list{columns:2}
+}
+/* «Список городов»: заголовок над списком — иначе длинные названия («Александровское») не помещаются в три колонки */
+@container wrap (max-width:61rem){.geo{grid-template-columns:minmax(0,1fr);gap:var(--sp-40)}}
+@container wrap (max-width:43.75rem){
+  .row2{grid-template-columns:1fr}
+  /* узко: сетки карточек в две колонки; ещё уже (телефон) — см. ниже */
+  .g2,.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slider-track{grid-auto-columns:88%}
+  .cities{columns:2}
+  .sec-head{flex-direction:column;align-items:flex-start}
+  /* ссылка справа от заголовка («Все новости»): помещается — справа от заголовка (по базовой линии), не помещается — сразу под заголовком
+     (до подзаголовка) с отступом как в «Вопросах и ответах» (.acc-link, 0.75rem). Надзаголовок и подзаголовок — отдельными строками,
+     их отступы за вычетом row-gap остаются прежними */
+  .sec-head:has(> .link-more){flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:var(--sp-32);row-gap:0.75rem}
+  .sec-head:has(> .link-more) > div{display:contents}
+  .sec-head:has(> .link-more) > div > *{flex:0 0 100%;order:2}
+  .sec-head:has(> .link-more) > div > :is(h1,h2,h3){flex:0 1 auto;order:0}
+  .sec-head:has(> .link-more) > div > .kicker{order:-1;margin-bottom:calc(0.5rem - 0.75rem)}
+  .sec-head:has(> .link-more) > div > .lead{margin-top:calc(.5lh - 0.75rem)}
+  .sec-head:has(> .link-more) > .link-more{flex:none;order:1}
+  .sec-head > .btns{align-items:flex-start}
+  .rv-slider .slider-track{grid-auto-columns:88%}
+  .gal-sl .slider-track{grid-auto-columns:84%;gap:0.75rem;margin-inline:0}
+  .ann-box{grid-template-columns:1fr}
+}
+/* ---------- Мобильная версия (планшеты и телефоны, экран до 959px): кнопки действия на всю ширину, слайдеры без стрелок ---------- */
+@container wrap (max-width:56.9375rem){
+  /* одна кнопка — на всю ширину; две — в ряд поровну, если не помещаются — друг под другом (как в «Hero Banner с ценой») */
+  .ha-side .btns{display:flex;flex-wrap:wrap;align-self:stretch}
+  .ha-side .btns > .btn{flex:1 1 12.5rem}
+  .acc-cta .btn,.it-body > .btn,.it-body .btns > .btn,.cn-foot .btn,.inc-foot .btn,.geo-side .btns > .btn,.dt-copy{width:100%}
+  .cn-foot{align-items:stretch}
+  .it-body > .btns{align-self:stretch}
+  /* «Призыв к действию»: кнопки друг под другом */
+  .cta .btns{flex-direction:column;align-self:stretch}
+  .cta .btns > .btn{width:100%}
+  /* «Отзывы»: листают пальцем, стрелки не нужны */
+  .rv-slider .slider-nav{display:none}
+  /* «Цифры»: подпись под числом на шаг мельче (14px) */
+  .stat span{font-size:var(--fs-s);line-height:var(--lh-s)}
+}
+@container wrap (max-width:43.75rem){
+  /* «Карточки с иконкой»: кнопка в шапке на всю ширину — только когда шапка столбиком (телефон); на планшете она справа от заголовка */
+  .sec-head > .btns:has(> .btn){align-self:stretch}
+  .sec:has(.ic-grid) .sec-head > .btns > .btn{width:100%}
+}
+@container hero (max-width:59.9375rem){
+  .hd-text .btns{display:flex;flex-wrap:wrap}
+  .hd-text .btns > .btn{flex:1 1 12.5rem}
+}
+/* «Галерея»: без стрелок, листают пальцем; картинка шириной как карточка «Отзывов»: на планшете две в ряд, на телефоне 88% ширины контента */
+@container gal (max-width:59.9375rem){
+  .gal-sl .slider-arrows{display:none}
+  .gal-sl .slider-track{grid-auto-columns:calc((100% - var(--sp-24))/2);gap:var(--sp-24)}
+}
+@container gal (max-width:47.9375rem){
+  .gal-sl .slider-track{grid-auto-columns:88%;gap:0.75rem}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}} /* !important: настройка пользователя важнее любых анимаций */
+.ha-top>*,.hd-bar>*,.it>*,.lead-sec>*,.partner>*,.grid>*{min-width:0}
+
+/* ---------- Футер ---------- */
+@container ftr (max-width:59.9375rem){
+  .ftr-card{gap:var(--sp-64)}
+  .ftr-cols{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--sp-40)}
+  .ftr-cols > .ftr-contacts{grid-column:auto}
+}
+@container ftr (max-width:47.9375rem){
+  .ftr-cols{grid-template-columns:1fr 1fr}
+  .ftr-bottom{flex-direction:column;align-items:flex-start}
+  .ftr-legal{align-items:flex-start;text-align:left}
+  a.ftr-logo img{height:3.5rem}
+}
+
+/* ---------- Крошки на телефоне: только предыдущий раздел со стрелкой назад ---------- */
+@media (max-width:47.9375rem){
+  .crumbs{white-space:nowrap}
+  .crumbs li{display:none}
+  .crumbs li:last-child{display:block;min-width:0}
+  .crumbs li:last-child::before{content:none}
+  .crumbs li:last-child > a{display:block;line-height:2.75rem;height:2.75rem;min-width:0}
+  /* шеврон назад — 24px (сам знак в глифе Material примерно с заглавную букву), по центру строки; прежний, со строчную букву, был слишком мелким.
+     Сдвиг влево на пустое поле глифа — чтобы знак стоял по краю колонки */
+  .crumbs li:last-child > a{display:flex;align-items:center;gap:0;margin-left:-0.4375rem}
+  .crumbs li:last-child > a::before{content:"chevron_left";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:1.5rem;line-height:1;flex-shrink:0}
+  .hd-crumbs{padding-top:0.5rem}
+  .hd-crumbs li:last-child > a{color:var(--text-inverse-primary)}
+  .hd-photo:has(.hd-crumbs) .hd-text{padding-top:var(--sp-20)}
+}
+:root{color-scheme:light;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem + env(safe-area-inset-top,0px))}
+.subnav{top:calc(var(--hdr-vis) + env(safe-area-inset-top,0px));transition:top var(--hdr-move)}
+
+/* ---------- Подменю: лента с прокруткой ---------- */
+/* до 1440px пункты могут не поместиться (у «Техпомощи на дороге» не помещались на 1280) */
+@media (max-width:90rem){
+  .subnav .wrap{overflow-x:auto;scrollbar-width:none}
+  .subnav .wrap::-webkit-scrollbar{display:none}
+  /* края ленты гаснут маской (плавно, ease-in-out): фон подменю полупрозрачный, белые накладки по краям были бы видны.
+     --ml / --mr — ширина гаснущего края слева / справа, 32px, когда в ту сторону есть ещё пункты */
+  .subnav .wrap{--ml:0px;--mr:0px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.031) calc(var(--ml)*.125),rgba(0,0,0,.129) calc(var(--ml)*.25),rgba(0,0,0,.293) calc(var(--ml)*.375),rgba(0,0,0,.5) calc(var(--ml)*.5),rgba(0,0,0,.707) calc(var(--ml)*.625),rgba(0,0,0,.871) calc(var(--ml)*.75),rgba(0,0,0,.969) calc(var(--ml)*.875),#000 var(--ml),
+      #000 calc(100% - var(--mr)),rgba(0,0,0,.969) calc(100% - var(--mr)*.875),rgba(0,0,0,.871) calc(100% - var(--mr)*.75),rgba(0,0,0,.707) calc(100% - var(--mr)*.625),rgba(0,0,0,.5) calc(100% - var(--mr)*.5),rgba(0,0,0,.293) calc(100% - var(--mr)*.375),rgba(0,0,0,.129) calc(100% - var(--mr)*.25),rgba(0,0,0,.031) calc(100% - var(--mr)*.125),transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.031) calc(var(--ml)*.125),rgba(0,0,0,.129) calc(var(--ml)*.25),rgba(0,0,0,.293) calc(var(--ml)*.375),rgba(0,0,0,.5) calc(var(--ml)*.5),rgba(0,0,0,.707) calc(var(--ml)*.625),rgba(0,0,0,.871) calc(var(--ml)*.75),rgba(0,0,0,.969) calc(var(--ml)*.875),#000 var(--ml),
+      #000 calc(100% - var(--mr)),rgba(0,0,0,.969) calc(100% - var(--mr)*.875),rgba(0,0,0,.871) calc(100% - var(--mr)*.75),rgba(0,0,0,.707) calc(100% - var(--mr)*.625),rgba(0,0,0,.5) calc(100% - var(--mr)*.5),rgba(0,0,0,.293) calc(100% - var(--mr)*.375),rgba(0,0,0,.129) calc(100% - var(--mr)*.25),rgba(0,0,0,.031) calc(100% - var(--mr)*.125),transparent 100%)}
+  .subnav.more-l .wrap{--ml:2rem}
+  .subnav.more-r .wrap{--mr:2rem}
+}
+/* стрелки по краям ленты — только для мыши (пальцем ленту листают); кнопки добавляет app.js, видны, когда в ту сторону есть пункты */
+.sn-arr{display:none}
+@media (max-width:90rem) and (hover:hover) and (pointer:fine){
+  .sn-arr{position:absolute;top:0;bottom:0;z-index:2;width:2.75rem;display:none;align-items:center;justify-content:center;border:0;padding:0;background:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer}
+  .sn-arr.l{left:max(0px,calc((100% - var(--wrap))/2))}
+  .sn-arr.r{right:max(0px,calc((100% - var(--wrap))/2))}
+  .sn-arr:hover{color:var(--text-link)}
+  .subnav.more-l .sn-arr.l,.subnav.more-r .sn-arr.r{display:flex}
+  .subnav.more-l .wrap{--ml:4rem}
+  .subnav.more-r .wrap{--mr:4rem}
+}
+@media (max-width:64rem){
+  :root{--subnav-h:2.8125rem}
+  .subnav .wrap{height:2.75rem;gap:var(--sp-24)}
+  .subnav a.sn{height:2.75rem}
+}
+
+/* ---------- Телефон: сетки в одну колонку ---------- */
+@container wrap (max-width:43.75rem){
+  /* сетки в одну колонку; карточки только со значком и заголовком (состав сервиса) — в две */
+  .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr}
+  :is(.grid.g2,.grid.g3,.grid.g4):not(:has(> * > :not(.ico,h4,.h4))){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:1fr}
+  .slider-track{grid-auto-columns:84%;gap:0.75rem}
+  /* «Сравнение»: вопрос строкой над двумя колонками; базовые стили в 07-sections-later.css подключаются позже, поэтому селекторы с .sec */
+  .sec .vs-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sec .vs-table > div{padding:0.875rem var(--sp-16)}
+  .sec .vs-table .vs-top{padding-top:var(--sp-20);padding-bottom:0.75rem}
+  .sec .vs-table .vs-end{padding-bottom:var(--sp-20)}
+  .sec .vs-table > .vs-q{grid-column:1 / -1;padding:var(--sp-16) 0 0.5rem}
+  .sec .vs-q.vs-top{display:none}
+  .sec .vs-table > div{border-top:0} /* строки без линий: параметр — подписью над парой панелей */
+}
+/* ---------- Сенсорный экран: ряды карточек — лента с прокруткой вбок, край следующей карточки виден ---------- */
+@media (hover:none) and (pointer:coarse){
+  @container wrap (max-width:43.75rem){
+    /* лента: карточка 84% ширины, лента выходит к краям экрана.
+       Не лентой: документы, «Входит и не входит», «Как подключить» (длинные списки читаются сверху вниз)
+       и общие списки на страницах «Новости» и «Акции» */
+    .page:not([data-page=news],[data-page=promo]) :is(.grid.g2,.grid.g3,.grid.g4):has(> * > :not(.ico,h4,.h4)):not(:has(> .file,> .cn)),.steps{
+      display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:0.75rem;
+      overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
+      margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+    .grid::-webkit-scrollbar,.steps::-webkit-scrollbar{display:none}
+    .grid.g2 > *,.grid.g3 > *,.grid.g4 > *,.steps > *{scroll-snap-align:start;min-width:0}
+    .slider-track{margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+  }
+}
+
+/* ---------- Таблица тарифов: таблица, пока колонки помещаются (колонки тарифов делят ширину, прокрутки вбок нет);
+   в узком контейнере — вкладки тарифов, подписи строк на месте, справа значения выбранного ---------- */
+@container wrap (max-width:85rem){
+  .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(10rem,1fr) repeat(var(--n),minmax(0,1fr));column-gap:0.75rem;min-width:0}
+  .sec .tf-note,.sec .tf-note.tf-few{width:auto}
+  /* названия тарифов мельче, поля колонок уже: при 4 колонках длинные слова («самозанятых») и «от 5 000 ₽ в год» не помещались; цена сама мельче в узкой колонке (07-sections-later.css) */
+  .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-m);line-height:var(--lh-s)}
+  .tariffs > .tf-h:not(.c0),.tariffs > .tf-c:not(.c0){padding-left:var(--sp-16);padding-right:var(--sp-16)}
+  .tariffs > *{min-width:0}
+}
+@container wrap (max-width:63.75rem){
+  /* 4 тарифа: заголовок в левой ячейке уже не помещается — над таблицей */
+  .sec:has(.tf-n4) .tf-head{display:block}
+  .tf-head .sec-head{margin-bottom:var(--sp-24)}
+  .tf-n4 .tariffs > .tf-h.c0 > *{display:none}
+  .tf-n4 .tariffs > .tf-h:not(.c0),.tf-n4 .tariffs > .tf-c:not(.c0){padding-left:0.75rem;padding-right:0.75rem}
+}
+@container wrap (max-width:61rem){
+  .sec .tf-head{display:block} /* .sec: базовые стили в 07-sections-later.css подключаются позже */
+  .tf-head .sec-head{margin-bottom:var(--sp-24)}
+  .tariffs > .tf-h.c0 > *{display:none}
+  .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(7.5rem,1.1fr) repeat(var(--n),minmax(0,1fr));column-gap:0.75rem}
+  /* колонки узкие (на 768px около 105px под текст) — названия и значения мельче, чтобы слова не рвались */
+  .tariffs > .tf-h:not(.c0){padding:var(--sp-20) 0.75rem 0.75rem}
+  .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-m);line-height:var(--lh-s)}
+  .tariffs > .tf-c{font-size:var(--fs-s);line-height:var(--lh-s)}
+  .tf-f .btn{width:100%;padding:0 0.5rem}
+  .tariffs > .tf-c{padding:0.625rem 0.75rem}
+  .tariffs > .tf-c.c0{padding-left:0}
+  .tariffs > .c0{font-size:var(--fs-s);line-height:var(--lh-s)}
+}
+@container wrap (max-width:53.25rem){
+  /* узко: отступы в ячейках 8px, чтобы «МультиЗащита», «Про и Премиум» не рвались */
+  .sec .tariffs,.sec .tariffs.tf-few{grid-template-columns:minmax(6.5rem,.9fr) repeat(var(--n),minmax(0,1fr))}
+  .tariffs > .tf-h:not(.c0) .h4{font-size:var(--fs-s);line-height:var(--lh-s)}
+  .tariffs > .tf-h:not(.c0),.tariffs > .tf-c:not(.c0){padding-left:0.5rem;padding-right:0.5rem}
+  .tariffs > .tf-c.c0{padding-right:0.5rem}
+}
+@container wrap (max-width:59rem){
+  /* четыре тарифа и больше в колонки не помещаются (названия, «от 5 000 ₽ в год») — вкладки */
+  .tf-scroll.tf-n4{display:none}
+  .sec .tf-mob.tf-n4{display:block;overflow-anchor:none}
+}
+@container wrap (max-width:43.75rem){
+  .tf-scroll{display:none}
+  .sec .tf-mob{display:block;overflow-anchor:none} /* без этого браузер при смене вкладки прокручивал страницу на сотни px */
+}
+body:has(.subnav){--tf-sub:var(--subnav-h)}
+@container wrap (max-width:59rem){
+  /* вид вкладок (при 4 тарифах — с этой ширины, у остальных — в узком контейнере) */
+  /* вкладки не помещаются — листаются вбок */
+  /* вкладки закреплены сверху, пока виден блок тарифов: под подменю страницы и под шапкой, когда она выехала */
+  .sec .tf-tabs{position:sticky;top:calc(var(--hdr-vis) + var(--tf-sub,0px) + env(safe-area-inset-top,0px));z-index:var(--z-sticky);transition:top var(--hdr-move);background:var(--bg);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad)) var(--sp-20);padding:0.5rem var(--pad)}
+  .sec.alt .tf-tabs{background:var(--bg-alt)}
+  .tf-tabs::-webkit-scrollbar{display:none}
+  .tf-tabs .chip{flex-shrink:0}
+  /* над строками — «кому подходит», цена и кнопка выбранного тарифа */
+  .tf-mtop{padding-bottom:var(--sp-20)}
+  .tf-mtop .tf-for{margin:0 0 0.5rem}
+  .tf-mtop .tf-price{margin-bottom:var(--sp-16)}
+  /* строки как в таблице: подпись слева (не меняется), значение выбранного тарифа справа, линия между строками */
+  .tf-mg{margin:0;padding:var(--sp-24) 0 0.5rem;font-size:var(--fs-m);line-height:var(--lh);letter-spacing:normal}
+  .tf-mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:0.75rem;padding:0.625rem 0;border-bottom:1px solid var(--line);font-size:var(--fs-s);line-height:var(--lh-s)}
+  .tf-ml{font-weight:var(--fw-medium)}
+  .tf-mv .ms{font-size:1.25rem;line-height:var(--lh-s)}
+}
+@container wrap (max-width:43.75rem){
+  .tf-mtop .btn{width:100%} /* кнопка тарифа во вкладках на всю ширину */
+}
+
+/* ---------- Таблица условий в узком контейнере: строка — карточка, у каждого значения подпись столбца ---------- */
+@container wrap (max-width:43.75rem){
+  .dt-row.dt-head{display:none}
+  .dt-row{padding:0.75rem var(--sp-16)}
+  .dt-line > div + div{margin-top:0.5rem}
+  .dtable:has(.dt-head > div:nth-child(3)) .dt-line > div[data-l]::before{content:attr(data-l);display:block;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+  .dt-grp{padding:0 var(--sp-16)}
+}
+
+/* ---------- Аккордеон: колонки друг под другом — заголовок без сдвига вровень с карточкой; в узком контейнере карточки плотнее ---------- */
+/* main в начале — чтобы перебить правила из 07-sections-later.css, который подключается позже */
+@container wrap (max-width:56.9375rem){main .acc-side .acc-side-h,main .acc-side:has(.acc-cards > .acc-grp:first-child > .acc-grp-h) .acc-side-h{padding-top:0}main .acc-cta{margin-top:calc(2 * var(--sp-24))}}
+@container wrap (max-width:43.75rem){main .acc-cards .acc-body{padding:0 var(--sp-24) var(--sp-24)}} /* справа место под значок не нужно: текст на всю ширину */
+
+/* «Карточки с фото» (сетка): в ряду до трёх; одна или две карточки — колонки по половине ширины (одна занимает половину) */
+@container wrap (min-width:57rem){.grid.g3:has(> .svc:only-child),.grid.g3:has(> .svc:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* ---------- «Цифры»: четыре значения в ряд не помещаются («500 000+» упирается в соседнюю колонку) — две колонки ---------- */
+@container wrap (max-width:80.375rem){
+  /* между колонками одна вертикальная линия, между рядами одна горизонтальная (крест) */
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+  .stat + .stat{border-left:0}
+  .stat:nth-child(odd){border-right:1px solid var(--line)}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  /* поля 1rem только со стороны линий креста, снаружи 0 */
+  .stat{padding:0}
+  .stat:nth-child(odd){padding-right:1rem}
+  .stat:nth-child(even){padding-left:1rem}
+  .stat:has(+ .stat + .stat){padding-bottom:1rem}
+  .stat:nth-child(n+3){padding-top:1rem}
+}
+
+/* ---------- Hero Banner на планшете и телефоне (до 959px): сверху картинка 3:2, весь текст под ней на белом ---------- */
+@container hero (max-width:59.9375rem){
+  .hd-photo,.hx-over ~ main > .hero-d:first-child .hd-photo{display:block;min-height:0;padding-top:0}
+  .hd-photo > .ph{position:relative;inset:auto;width:100%;aspect-ratio:3 / 2;padding:0;max-height:max(15rem,60svh)} /* на низком экране (горизонтальный телефон) картинка не выше 60% экрана */
+  /* затемнение под текстом не нужно — текст ниже; градиент под шапкой сверху остаётся */
+  .hd-photo{--hd-shade:linear-gradient(transparent,transparent)}
+  .hd-photo > .ph::after{background:var(--hd-shade)}
+  .hd-photo > .hero-video .ph-play{top:auto;bottom:1.5rem;left:auto;right:var(--pad);transform:none}
+  .hd-photo > .wrap{position:static;pointer-events:auto}
+  /* крошки остаются на картинке, под шапкой, как были */
+  .hd-crumbs{position:absolute;top:calc(var(--hdr-h) + env(safe-area-inset-top,0px));left:var(--pad);right:var(--pad)}
+  /* под крошками — тот же плавный (easing) градиент, что под шапкой, только длиннее на высоту шапки: начинает светлеть ниже, крошки на нём читаются */
+  .hero-d .hd-photo:has(.hd-crumbs) > .ph::after,.hx-over ~ main > .hero-d:first-child .hd-photo:has(.hd-crumbs) > .ph::after{--crumb-shade:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 15rem);background:linear-gradient(180deg,rgba(17,17,17,0.6) calc(var(--crumb-shade) * 0/12),rgba(17,17,17,0.592) calc(var(--crumb-shade) * 1/12),rgba(17,17,17,0.566) calc(var(--crumb-shade) * 2/12),rgba(17,17,17,0.523) calc(var(--crumb-shade) * 3/12),rgba(17,17,17,0.461) calc(var(--crumb-shade) * 4/12),rgba(17,17,17,0.385) calc(var(--crumb-shade) * 5/12),rgba(17,17,17,0.3) calc(var(--crumb-shade) * 6/12),rgba(17,17,17,0.215) calc(var(--crumb-shade) * 7/12),rgba(17,17,17,0.139) calc(var(--crumb-shade) * 8/12),rgba(17,17,17,0.077) calc(var(--crumb-shade) * 9/12),rgba(17,17,17,0.034) calc(var(--crumb-shade) * 10/12),rgba(17,17,17,0.008) calc(var(--crumb-shade) * 11/12),rgba(17,17,17,0) calc(var(--crumb-shade) * 12/12))}
+  .hd-text,.hd-photo:has(> .hero-video) .hd-text,.hero-d.no-bar .hd-text,.hd-photo:has(.hd-crumbs) .hd-text{max-width:none;padding:var(--sp-32) 0 0;color:var(--text-primary)}
+  .hd-text .lead{color:var(--text-secondary)}
+  .hd-text .check li,.hd-text .check li::before{color:var(--text-primary)}
+  .hd-bar{grid-template-columns:1fr;gap:var(--sp-20);margin-top:var(--sp-32)}
+  .hd-terms{padding-left:0;border-left:0}
+  /* кнопки полосы с ценой на всю ширину: в ряд поровну, если не помещаются — друг под другом */
+  .hd-bar .btns{display:flex;flex-wrap:wrap;grid-column:auto}
+  .hd-bar .btns > .btn{flex:1 1 12.5rem}
+}
+@container hero (max-width:47.9375rem){
+  /* видео: текст на всю ширину, кнопка play внизу справа */
+  .hd-photo > .hero-video .ph-play{top:auto;bottom:1.5rem;left:auto;right:var(--pad);transform:none;height:3rem}
+  .hd-photo:has(> .hero-video) .hd-text{max-width:none}
+}
+

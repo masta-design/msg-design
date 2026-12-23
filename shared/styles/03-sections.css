@@ -1,0 +1,319 @@
+/* ==========================================================
+   Секции
+   ========================================================== */
+/* Все секции: одинаковые отступы сверху и снизу, без границ. Отступы соседей с одним фоном
+   не складываются (это было бы 2 × --sec-py), расстояние между ними одно — --same-gap.
+   Если фон меняется, остаются оба отступа: край серого фона виден и сам разделяет секции.
+   Перестановка секций ничего не ломает: правило смотрит на соседей, а не на тип секции. */
+.sec,.hero{padding:var(--sec-py) 0}
+.hero{padding-top:var(--hero-top)}
+.sec:not(.alt) + .sec:not(.alt),
+.sec.alt + .sec.alt,
+.sec.sec-join{padding-top:calc(var(--same-gap) - var(--sec-py))} /* .sec-join — для страницы библиотеки, см. app.js */
+/* hero без нижней границы сливается с белой секцией под ним: расстояние одно — --hero-gap.
+   Перед серой секцией отступы остаются. */
+.hero:has(+ .sec:not(.alt)){padding-bottom:0}
+.hero + .sec:not(.alt){padding-top:var(--hero-gap)}
+.sec:has(> .wrap > .stats){padding-top:var(--stats-py);padding-bottom:var(--stats-py)}
+.sec.alt{background:var(--bg-alt)}
+.sec-head{margin-bottom:var(--sp-40);display:flex;justify-content:space-between;align-items:flex-end;gap:var(--sp-32)}
+.sec-head .lead{margin-top:.5lh}
+.sec-head .kicker{margin-bottom:0.5rem}
+.sec-head > .btns{flex-direction:column;align-items:flex-end;flex-shrink:0;gap:var(--sp-16)} /* ссылка и кнопка справа от заголовка — столбиком, по правому краю */
+.kicker{font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-bold);color:var(--text-link)}
+.grid{display:grid;gap:var(--sp-24)}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+/* поля карточки — от её ширины (проценты считаются от ширины колонки): 16px в узкой, 24px в карточке от 400px; × множитель отступов из scale.py */
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);padding:calc(clamp(1rem,6%,1.5rem) * var(--space-mul))}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:0.625rem}
+.check li{position:relative;padding-left:1.75rem}
+.check li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;position:absolute;left:0;top:0;color:inherit}
+.dash li::before{content:"remove";color:inherit}
+.ico{font-size:1.75rem;line-height:1}
+.note-foot{margin-top:var(--sp-20);font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+
+/* ---------- Hero ---------- */
+/* Заголовок hero A и D адаптивный: 44px на узких экранах, до 76px на широких */
+.hero-a h1,.hero-d h1{line-height:var(--lh-h);letter-spacing:-.03em;text-wrap:balance}
+/* Hero A: заголовок и подзаголовок слева, список и кнопки справа, ниже фото почти во всю ширину экрана */
+.ha-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--sp-64);align-items:end}
+.ha-titles{display:flex;flex-direction:column;gap:var(--sp-20)}
+.ha-titles .lead{max-width:42.5rem}
+.ha-side{display:flex;flex-direction:column;gap:var(--sp-24);align-items:flex-start}
+.ha-media{padding-top:var(--sp-56)}
+.ha-media .ph{width:100%;max-height:45rem}
+/* Hero D: фото на всю ширину экрана, текст поверх, под фото полоса покупки */
+.hero-d{padding-top:0}
+.hd-photo{position:relative;min-height:clamp(min(30rem,80svh),62svh,42.5rem);display:flex;align-items:flex-start}
+.hd-photo > .ph{position:absolute;inset:0;border:0;border-radius:0;justify-content:flex-end;align-items:flex-end;padding:1.5rem 10% 6rem}
+/* затемнение фото слева под текстом: плавный градиент (ease-in-out, как у градиента под шапкой); --hd-shade использует и шапка поверх hero */
+:root{--hd-shade:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,0.6) 40%,rgba(17,17,17,0.592) 42.917%,rgba(17,17,17,0.566) 45.833%,rgba(17,17,17,0.523) 48.75%,rgba(17,17,17,0.461) 51.667%,rgba(17,17,17,0.385) 54.583%,rgba(17,17,17,0.3) 57.5%,rgba(17,17,17,0.215) 60.417%,rgba(17,17,17,0.139) 63.333%,rgba(17,17,17,0.077) 66.25%,rgba(17,17,17,0.034) 69.167%,rgba(17,17,17,0.008) 72.083%,rgba(17,17,17,0) 75%)}
+.hd-photo > .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--hd-shade)}
+.hd-photo > .wrap{position:relative;width:100%;pointer-events:none}
+/* Хлебные крошки на фото: если страница начинается с hero D, build.py ставит крошки внутрь hero, над заголовком */
+.hd-crumbs{position:relative;padding-top:var(--sp-20);color:var(--text-inverse-secondary);pointer-events:auto}
+.hd-crumbs a{color:var(--text-inverse-secondary)}
+.hd-crumbs a:hover{color:var(--text-inverse-primary)}
+.hd-photo:has(.hd-crumbs) .hd-text{padding-top:var(--sp-32)}
+.hd-text{max-width:42.5rem;padding:var(--sp-72) 0 var(--sp-128);display:flex;flex-direction:column;gap:var(--sp-20);color:var(--text-inverse-primary);pointer-events:auto}
+.hd-text .lead,.hd-text .check li{color:var(--text-inverse-primary)}
+.hd-text .check li::before{color:var(--text-inverse-primary)}
+.hd-bar{position:relative;margin-top:-4rem;background:var(--bg);border-radius:var(--r-card);box-shadow:0 12px 40px rgba(0,0,0,.1);padding:var(--sp-28) var(--sp-32);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-40);align-items:center}
+/* кнопки всегда в правой колонке: без текста посередине они не прилипают к цене (решение пользователя 06.12) */
+.hd-bar>.btns{grid-column:3}
+.hd-price{display:flex;flex-direction:column;gap:0.25rem}
+.hd-terms{display:flex;flex-direction:column;gap:0.25rem;padding-left:var(--sp-40);border-left:1px solid var(--line)}
+.hd-terms .hero-under{max-width:none}
+.hero-d .hero-note{margin-top:var(--sp-16)}
+.hero-body{display:flex;flex-direction:column;gap:var(--sp-20);align-items:flex-start}
+.hero-body .lead{max-width:37.5rem}
+.hero-note{max-width:35rem}
+.hero-video .ph-play{transition:background .15s}
+.hero-video[data-video="click"] .ph-play:hover{background:var(--accent-soft)}
+.hero-video.is-playing .ph-play{background:var(--accent);color:var(--text-inverse-primary);border-color:var(--accent)}
+/* Hero D с видео: затемнение как у фото; слева 60% ширины контента под текст, кнопка play по центру правых 40% */
+.hd-photo > .hero-video .ph-play{position:absolute;z-index:1;margin:0;top:50%;transform:translate(-50%,-50%);left:calc((100% - min(100%,var(--wrap)))/2 + var(--pad) + (min(100%,var(--wrap)) - 2 * var(--pad)) * .8)}
+.hd-photo:has(> .hero-video) .hd-text{max-width:min(42.5rem,60%)}
+.hero-c{padding:var(--sp-32) 0} /* компактный hero: отступы сверху и снизу одинаковые */
+.hero-c .hero-body{max-width:56.25rem}
+
+/* ---------- Подменю ---------- */
+/* подменю — полупрозрачный белый фон с сильным размытием под ним, как у прилипшей шапки */
+.subnav{position:sticky;top:var(--hdr-vis);z-index:var(--z-subnav);background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;align-items:center;gap:var(--sp-36);height:3.5rem}
+.subnav a.sn{height:3.5rem;display:flex;align-items:center;color:var(--text-secondary);font-weight:var(--fw-medium);font-size:var(--fs-m);border-bottom:2px solid transparent;margin-bottom:-1px}
+.subnav a.sn:hover{color:var(--text-primary);text-decoration:none}
+.subnav a.sn.is-active{color:var(--text-link);border-bottom-color:var(--accent)}
+.subnav a.sn{white-space:nowrap;flex-shrink:0}
+
+
+/* ---------- Карточки услуг ---------- */
+/* «Карточки с фото»: фото 3:2 сверху, текст под ним вровень с левым краем фото, справа отступ 24px (как между колонками). Без рамки и заливки, фото со скруглением, дата на белой плашке в левом верхнем углу фото. */
+.svc{display:block;padding:0;background:none;border:0;border-radius:0;color:var(--text-primary)}
+a.svc:hover{text-decoration:none;color:var(--text-primary)}
+a.svc:hover :is(h2,h3){color:var(--text-link)}
+.svc-in{display:flex;flex-direction:column}
+.svc .ph{border-width:1.5px;border-radius:var(--r-card)}
+.svc-media{position:relative}
+.svc-tag{position:absolute;top:1rem;left:1rem;max-width:calc(100% - 2rem);background:var(--bg);color:var(--text-primary);border-radius:0;padding:0.25rem 0.625rem;
+  font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium)} /* дата словами, 14px, без прописных (Д6) */
+/* рубрика новости под заголовком и описанием карточки (Д21): мелкий серый текст, не ссылка */
+.svc-topic{margin:0;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-secondary)}
+.svc-body{padding:var(--sp-20) var(--sp-24) 0 0;display:flex;flex-direction:column;gap:0.625rem;flex:1}
+.svc .svc-note{margin:0 0 0.375rem;font-size:var(--fs-s);line-height:inherit;letter-spacing:normal;font-weight:var(--fw-bold)}
+.svc-body ul{margin:0;padding-left:1.125rem;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s);display:grid;gap:0.25rem}
+.svc-foot{margin-top:auto;padding-top:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem var(--sp-20)}
+.grid:has(> .svc){row-gap:var(--sp-48)}
+.price{font-weight:var(--fw-bold);font-size:var(--fs-l)}
+.price small{font-weight:var(--fw-regular);font-size:var(--fs-s);color:var(--text-secondary)}
+/* группа сервисов — заголовок сверху, под ним горизонтальные карточки в две колонки */
+.sec-head h2 a{color:var(--text-primary)} /* заголовок секции — ссылка со стрелкой (группы сервисов в каталоге) */
+.sec-head h2 a:hover{color:var(--text-link);text-decoration:none}
+.sec-head h2 .arrow{white-space:nowrap}
+
+
+/* ---------- Слайдеры ---------- */
+.slider{position:relative}
+.slider-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--sp-24))/3);gap:var(--sp-24);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:0.25rem}
+.slider-track::-webkit-scrollbar{display:none}
+.slider-track > *{scroll-snap-align:start}
+.slider.one .slider-track{grid-auto-columns:100%}
+.slider-nav{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-top:var(--sp-24)}
+.slider-btn{display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:var(--fs-l);cursor:pointer;color:var(--text-primary)}
+.slider-btn:hover{border-color:var(--ink)}
+.slider-btn:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:0.5rem}
+.slider-arrows{display:flex;gap:0.75rem}
+.dot{width:0.5rem;height:0.5rem;border-radius:50%;background:var(--line);border:0;padding:0;cursor:pointer}
+.dot.is-active{background:var(--ink);width:1.5rem;border-radius:4px}
+
+/* ---------- Изображение + текст ---------- */
+.it{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-64);align-items:center}
+.it > .it-media{align-self:start} /* текст выше картинки — картинка от начала текста; картинка выше — текст по центру неё */
+.it-body{display:flex;flex-direction:column;gap:var(--sp-20);align-items:flex-start}
+.it-body p{max-width:var(--measure);color:var(--text-secondary)}
+.it-body .check:has(h3){gap:var(--sp-20)} /* пункты с заголовком и текстом, без галочек */
+.it-body .check li:has(h3){padding-left:0}
+.it-body .check li:has(h3)::before{content:none}
+.it-body .check h3{margin-bottom:0.25rem;font-size:var(--fs-l);line-height:var(--lh);letter-spacing:0}
+
+/* ---------- Карточки со значком ---------- */
+.inc,.adv{display:flex;flex-direction:column;gap:0.75rem}
+.inc p,.adv p{color:var(--text-secondary)}
+.inc ul,.adv ul{margin:0;padding-left:1.25rem;color:var(--text-secondary);display:grid;gap:0.5rem}
+
+/* ---------- Цена (hero D) ---------- */
+.tariff-price{font-size:var(--num-price);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.02em}
+.tariff-price small{font-size:var(--fs-m);font-weight:var(--fw-regular);color:var(--text-secondary);letter-spacing:0}
+
+
+/* ---------- Аккордеоны ---------- */
+.acc{border-top:1px solid var(--line)}
+.acc details{border-bottom:1px solid var(--line)}
+.acc details:last-child{border-bottom:0}
+.acc summary{list-style:none;display:flex;align-items:center;gap:var(--sp-16);padding:var(--sp-20) 0.25rem;cursor:pointer;font-weight:var(--fw-bold);font-size:var(--fs-l);line-height:var(--lh-l)}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"add";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;font-size:1.25rem;width:1.5rem;text-align:center;color:inherit;flex-shrink:0;margin-left:auto}
+.acc details[open] summary::after{content:"remove"}
+.acc summary:hover{color:var(--text-link)}
+.acc .acc-body{padding:0 2.75rem var(--sp-24) 0.25rem;color:var(--text-secondary);display:grid;gap:0.75rem;max-width:61.25rem}
+.acc .acc-body h3{margin:0.25rem 0 0;font-size:var(--fs-s);line-height:inherit;letter-spacing:normal;color:var(--text-primary);font-weight:var(--fw-bold)}
+.acc .acc-body ul{margin:0;padding-left:1.25rem}
+/* вариант B: список без аккордеона */
+
+/* ---------- Шаги ---------- */
+/* крупный номер, под ним название и описание; до 5 шагов в ряду (--n задаёт steps() в blocks.py), дальше следующий ряд */
+.steps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--sp-40);row-gap:var(--sp-56)}
+.step{display:flex;flex-direction:column;gap:var(--sp-24);min-width:0}
+.step-num{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.step-t{display:grid;gap:0.5rem}
+/* номер в кружке — в шагах столбиком (колонки «Как подключить», калькулятор выплаты) */
+.step-n{width:2.75rem;height:2.75rem;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);background:var(--bg);position:relative;z-index:1;flex-shrink:0}
+.sec.alt .step-n{background:var(--bg-alt)}
+.step p{color:var(--text-secondary)}
+
+/* ---------- Цифры ---------- */
+/* «Цифры»: значения и подписи по центру колонок, между колонками вертикальные линии; шапка и сноска тоже по центру */
+.stats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.stat{display:flex;flex-direction:column;align-items:center;gap:0.625rem;padding:0 var(--sp-24);text-align:center}
+.stat + .stat{border-left:1px solid var(--line)}
+.stat b{font-size:min(var(--num-step),21cqi);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
+/* как номера «Шагов», но не шире колонки: 21cqi — 21% ширины колонки (.stat — контейнер col), «500 000+» занимает около 93% её ширины.
+   Размер меняется плавно, без ступеньки на телефоне */
+.stat span{color:var(--text-secondary)}
+.sec:has(> .wrap > .stats) .sec-head{justify-content:center;text-align:center}
+.sec:has(> .wrap > .stats) .note-foot{text-align:center}
+
+/* стоимость работ в карточке с изображением */
+.case-cost{display:flex;align-items:baseline;gap:0.75rem;color:var(--text-secondary)}
+.case-cost b{font-size:var(--fs-l);font-weight:var(--fw-bold);color:var(--text-primary)}
+
+.inc-wide{display:grid;gap:var(--sp-32)}
+
+
+
+/* ---------- География ---------- */
+/* «Список городов»: слева заголовок, сноска, кнопка и карточка города; справа поиск, вкладки и города в три узкие колонки */
+.geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:var(--sp-128);align-items:start}
+.geo-side{display:flex;flex-direction:column;gap:var(--sp-24)}
+.geo-side .sec-head{margin-bottom:0}
+.geo-side .note-foot{margin-top:0}
+.geo-list .tab-chips{margin-bottom:var(--sp-24)}
+.cities{columns:3;column-gap:var(--sp-32);font-size:var(--fs-l);line-height:2.25rem;color:var(--text-secondary)}
+.cities li{break-inside:avoid}
+.cities.more li:nth-child(n+25){display:none}
+/* весь список — в области до половины высоты экрана с прокруткой (колонки внутри не ломаются: высоту ограничивает обёртка) */
+.geo-scroll{max-height:max(20rem,50svh);overflow-y:auto;overscroll-behavior:contain}
+.geo-more{margin-top:var(--sp-16)}
+
+/* ---------- Галерея ---------- */
+/* «Галерея»: 4 и больше изображений — слайдер на всю ширину экрана, стрелки у заголовка, точки под слайдером по центру */
+.gal{--edge:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
+.gal-sl .sec-head{align-items:flex-end}
+.gal-sl .slider-track{grid-auto-columns:calc(55% - 1rem);padding:0 var(--edge);scroll-padding:0 var(--edge)}
+.gal-sl .gal-nav{justify-content:center;margin-top:var(--sp-32)}
+.gal-item figcaption{margin-top:0.625rem;font-size:var(--fs-s);color:var(--text-secondary)}
+figure{margin:0}
+
+/* ---------- Видео ---------- */
+.video .ph{flex-direction:column}
+
+/* ---------- Отзывы ---------- */
+/* слева заголовок и средняя оценка, справа слайдер по две карточки; карточки на подложке (на белом фоне серая, на сером белая) */
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--sp-64);align-items:start}
+.rv-side{display:flex;flex-direction:column;gap:var(--sp-16);padding-top:calc(2.75rem + var(--sp-24))} /* вровень с карточками: стрелки слайдера 44px + отступ под ними */
+.rv-score{display:flex;flex-direction:column;gap:1.5rem;margin-top:var(--sp-24)}
+.rv-num{display:flex;align-items:last baseline;gap:var(--sp-16)} /* число отзывов справа от оценки, последняя строка по базовой линии цифры */
+.rv-num > b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
+.rv-big{display:flex;gap:0.25rem}
+/* звезда в синем квадрате; --fill — сколько квадрата закрашено (последний — на дробную часть оценки), остаток контрастен фону */
+.rv-big span{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;color:var(--text-inverse-primary);font-size:1.625rem;
+  background:linear-gradient(90deg,var(--accent) var(--fill),var(--bg-alt) var(--fill))}
+.sec.alt .rv-big span{background:linear-gradient(90deg,var(--accent) var(--fill),var(--bg) var(--fill))}
+.rv-slider{display:flex;flex-direction:column-reverse}
+.rv-slider .slider-nav{margin:0 0 var(--sp-24);justify-content:flex-end}
+.rv-slider .dots{display:none}
+.rv-slider .slider-track{grid-auto-columns:calc((100% - var(--sp-24))/2)}
+.rv-card{display:flex;flex-direction:column;gap:var(--sp-20);min-height:21.25rem;padding:var(--sp-32);border-radius:var(--r-card);background:var(--bg-alt)}
+.sec.alt .rv-card{background:var(--bg)}
+.rv-stars{display:flex;gap:2px;font-size:1.25rem}
+.rv-text{font-size:var(--fs-l);line-height:var(--lh-l);font-weight:var(--fw-medium)}
+.rv-foot{margin-top:auto;display:flex;justify-content:space-between;gap:var(--sp-16);font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+.csi{display:flex;align-items:baseline;gap:0.5rem}
+.csi b{font-size:var(--num-csi)}
+
+/* ---------- Форма ---------- */
+.lead-sec{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-64);align-items:start}
+.phone-big{font-size:var(--num-phone);line-height:var(--lh-h);font-weight:var(--fw-bold);color:var(--text-primary)}
+.phone-box{display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start}
+.form{display:grid;gap:0.875rem}
+.form-card{padding:var(--sp-40)}
+.field label{display:block;font-size:var(--fs-s);font-weight:var(--fw-medium);margin-bottom:0.375rem}
+.field label i{color:var(--text-link);font-style:normal}
+.field input,.field textarea{width:100%;height:3rem;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 0.875rem;font:var(--fs-m) var(--font);color:var(--text-primary);background:var(--bg)}
+.field textarea{height:6rem;padding:0.75rem 0.875rem;resize:vertical}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field.err input{border-color:var(--text-error)}
+.field .err-msg{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-error);margin-top:0.25rem} /* текст ошибки под полем, ставит app.js */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0.875rem}
+.agree{display:flex;gap:0.625rem;align-items:flex-start;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+.agree input{margin-top:2px;width:1rem;height:1rem;accent-color:var(--accent);flex-shrink:0}
+.form-hint{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+.success{display:none;text-align:center;padding:var(--sp-24) 0.5rem;flex-direction:column;align-items:center;gap:0.75rem}
+.success .ok{width:4rem;height:4rem;border-radius:50%;background:var(--accent-soft);color:var(--text-link);display:flex;align-items:center;justify-content:center;font-size:1.875rem;font-weight:var(--fw-bold)}
+.is-done > .form{display:none}
+.is-done > .success{display:flex}
+
+/* ---------- CTA ---------- */
+/* «Призыв к действию»: всё по центру карточки на подложке */
+.cta{display:flex;flex-direction:column;align-items:center;gap:var(--sp-16);padding:var(--sp-80) var(--sp-48);border-radius:var(--r-card);background:var(--bg-alt);text-align:center}
+.sec.alt .cta{background:var(--bg)}
+.cta .ico{font-size:3rem}
+
+.cta .btns{justify-content:center;margin-top:var(--sp-16)}
+
+/* ---------- Нумерованные шаги в карточке ---------- */
+.cert-steps{display:flex;flex-direction:column;gap:var(--sp-24)}
+.cert-steps > div{display:flex;gap:var(--sp-16);align-items:flex-start}
+.cert-steps > div > div{display:flex;flex-direction:column;gap:0.25rem}
+.cert-steps .step-n{width:2.25rem;height:2.25rem;font-size:var(--fs-s);flex-shrink:0}
+
+/* ---------- Партнёрам ---------- */
+.partner{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--sp-64);align-items:center}
+.partner .grid{gap:var(--sp-16)}
+.pt{display:flex;gap:0.875rem;align-items:flex-start}
+.pt .ico{font-size:1.5rem}
+.pt p{color:var(--text-secondary)}
+
+
+/* ---------- Текст ---------- */
+/* отступы в тексте — в долях высоты строки (lh): между абзацами 2/3 строки, перед подзаголовком ещё полстроки, между пунктами списка четверть */
+.rich{max-width:55rem;margin:0 auto;display:grid;gap:.67lh;color:var(--text-primary)} /* текст основным цветом, серым — подписи и сноски */
+.rich > p{max-width:var(--measure)}
+.rich h1,.rich h2,.rich h3,.rich h4{color:var(--text-primary)}
+.rich h3{margin-top:.5lh}
+.rich ul,.rich ol{margin:0;padding-left:1.375rem;display:grid;gap:.25lh}
+.rich blockquote{margin:0.5rem 0;padding:0.5rem 0 0.5rem var(--sp-24);border-left:3px solid var(--ink);font-size:var(--fs-l);line-height:var(--lh-l);color:var(--text-primary)}
+/* элементы статьи (шаблон article): перед подзаголовком отступ больше, чем после, — заголовок относится к своему тексту */
+.rich h2{margin-top:1lh}
+.rich .h3{margin-top:.5lh} /* h2 размером h3: разделы документа без заголовков второго уровня (согласие, политика) */
+.rich :is(h4,.h4){margin-top:.25lh}
+.rich strong{color:var(--text-primary)}
+.rich-lead{max-width:var(--measure);font-size:var(--fs-l);line-height:var(--lh-l);color:var(--text-primary)}
+.rich figure{margin:0;display:grid;gap:.5lh}
+.rich figcaption{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+.rich-quote blockquote{margin:0}
+.rich-quote blockquote p{margin:0}
+.rich-quote blockquote{font-weight:var(--fw-medium)}
+.rich-quote figcaption{display:flex;flex-direction:column;padding-left:calc(var(--sp-24) + 3px)}
+.rich-quote figcaption b{font-weight:var(--fw-bold);color:var(--text-primary)}
+.rich-video .ph-play{cursor:pointer}
+.rich hr{width:100%;margin:.5lh 0;border:0;border-top:1px solid var(--line)}
+.rich .files{display:grid;gap:var(--sp-16)}
+.rich .dtable,.rich .acc{margin:0}
+
+/* ---------- Примечание ---------- */
+.note{display:flex;gap:0.875rem;align-items:flex-start;padding:var(--sp-16) var(--sp-20);border-radius:var(--r-card);background:var(--bg-alt);color:var(--text-secondary)}
+.sec.alt .note{background:var(--bg)}
+.note .ico{font-size:1.25rem;line-height:1.375rem}
+.note.warn{background:var(--bg);border:1.5px solid var(--border-strong)}

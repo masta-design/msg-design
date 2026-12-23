@@ -1,0 +1,122 @@
+/* ==========================================================
+   P7 Библиотека: аннотации
+   ========================================================== */
+/* Служебная разметка — светло-жёлтая, чтобы не путать с контентом сайта */
+:root{--ann-bg:#FFF6CC; --ann-line:#EBD675; --ann-ink:#6B5A10}
+/* Без JS пометка — подпись с номером и названием над секцией (запасной вид) */
+.ann{padding:2rem 0 0}
+.ann-box{display:flex;gap:0.5rem;align-items:center;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:var(--r-card);padding:0.75rem 1rem;font-size:var(--fs-s);line-height:var(--lh-s)}
+.ann-box .id{background:var(--ink);color:var(--text-inverse-primary);border-radius:0;padding:2px 0.5rem;font-weight:var(--fw-bold)}
+/* С JS: пометки убраны из потока (.ann остаётся пустым якорем для оглавления),
+   у секции слева сверху кнопка с номером и названием, она открывает окно настроек */
+.ann-ready .ann{height:0;padding:0;overflow:hidden}
+/* Между секциями библиотеки — серая вдавленная полоса (пометка .ann стоит перед каждой секцией), чтобы было видно, где секция начинается и кончается */
+.ann-ready main > .ann{height:2rem;background:#E2E2E2;box-shadow:inset 0 8px 10px -6px rgba(0,0,0,.22),inset 0 -8px 10px -6px rgba(0,0,0,.14)}
+.ann-ready main > .ann > *{display:none}
+/* секция собрана во всех сочетаниях настроек, видно одно (app.js); отступы соседей считает app.js (.sec-join), а не CSS */
+.ann-ready main > .sec[data-cfg]:not(.sec-join){padding-top:var(--sec-py)}
+.ann-btn,.ann-pop{position:absolute;left:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
+.ann-btn{top:1rem;z-index:var(--z-sticky)}
+.ann-tag{font:var(--fw-bold) var(--fs-s)/var(--lh-s) var(--font);color:var(--ann-ink);background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:0;padding:0.25rem 0.625rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.ann-tag{display:inline-flex;align-items:center;gap:0.375rem}
+.ann-tag:hover,.ann-tag[aria-expanded="true"]{border-color:var(--ann-ink)}
+/* у секций с сокращённым верхним отступом ярлык ближе к краю, чтобы не задевать заголовок */
+.sec.sec-join > .ann-btn{top:0.25rem}
+/* окно открывается вверх от ярлыка (над секцией), чтобы не закрывать её саму (решение пользователя 2026-12-06) */
+.sec.sec-join > .ann-pop{bottom:calc(100% - 0.25rem + 0.5rem)}
+.ann-pop{display:none;bottom:calc(100% - 1rem + 0.5rem);z-index:calc(var(--z-sticky) + 1);width:min(47.5rem,calc(100% - 2 * var(--pad)))}
+.ann-pop.is-open{display:block}
+.ann-pop.set{width:auto;max-width:calc(100% - 2 * var(--pad))}
+.ann-set{display:grid;gap:0.75rem;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:var(--r-card);padding:1.25rem 1.5rem;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.set-title{font:var(--fw-bold) var(--fs-m)/var(--lh) var(--font);color:var(--text-primary);margin-bottom:0.25rem}
+.set-none{font-size:var(--fs-s);color:var(--text-secondary)}
+/* под настройками: «Поля» и «Поведение» секции; окно не шире 40rem, чтобы описание читалось */
+.ann-pop.set{max-width:min(40rem,calc(100% - 2 * var(--pad)))}
+.set-info{border-top:1px solid var(--ann-line);padding-top:0.75rem;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-primary)}
+.set-sub{font-weight:var(--fw-bold);margin-bottom:0.375rem}
+.set-list{margin:0;padding-left:1.125rem;display:grid;gap:0.125rem}
+.set-list .set-list{margin-top:0.125rem}
+.set-req{margin-left:0.5rem;color:var(--text-secondary)}
+.set-row{display:grid;grid-template-columns:12.5rem auto;gap:1rem;align-items:center}
+.set-row > span{font:var(--fw-bold) var(--fs-s)/var(--lh-s) var(--font);color:var(--text-primary)}
+.set-seg{display:inline-flex;flex-wrap:wrap;justify-self:start;gap:2px;padding:2px;background:var(--ann-bg);border:1px solid var(--ann-line);border-radius:0}
+.set-seg button{border:0;background:none;font:var(--fw-bold) var(--fs-s)/var(--lh-s) var(--font);color:var(--ann-ink);padding:2px 0.625rem;border-radius:0;cursor:pointer}
+.set-seg button.is-active{background:var(--bg);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ann-ready .page-tabs{padding-top:4rem} /* место для ярлыка над вкладками */
+.hero-c + .sec:has(> .wrap > .toc){padding-top:2rem} /* оглавление сразу под H1: 32px, как отступ hero-c сверху (вместо --hero-gap 96px) */
+.toc-list{columns:4;column-gap:2rem}
+.toc :is(h4,.h4){font-size:var(--fs-m);letter-spacing:normal;margin-bottom:0.625rem}
+.toc li{padding:0.1875rem 0;font-size:var(--fs-s)}
+.toc li a{color:var(--text-secondary)}
+.toc li a:hover{color:var(--text-link)}
+.toc-list li{break-inside:avoid}
+
+/* P0 */
+.stub{padding:7.5rem 0 10rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.25rem}
+.stub .ico{font-size:3.5rem}
+.stub .search{flex:none;width:100%;text-align:left}
+.stub .phone-box{align-items:center}
+
+
+/* ==========================================================
+   Библиотека компонентов (components): ряды «название и подпись слева — компонент справа».
+   Только служебная раскладка страницы; сами компоненты — со своими стилями из других файлов.
+   ========================================================== */
+.cmp-toc{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-24) var(--sp-32)}
+.cmp-toc .h4 a{color:var(--text-primary)}
+.cmp-list{display:grid}
+.cmp{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:var(--sp-48);padding:var(--sp-40) 0;border-top:1px solid var(--line)}
+.cmp:first-child{border-top:0;padding-top:0}
+.cmp:last-child{padding-bottom:0}
+.cmp-h{display:flex;flex-direction:column;gap:0.5rem}
+.cmp-h code,.cmp code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:var(--text-primary);background:var(--bg-alt);padding:0 0.25rem;overflow-wrap:anywhere}
+.cmp-demo{min-width:0;display:flex;flex-direction:column;gap:var(--sp-24)}
+.cmp-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-24) var(--sp-40)}
+.cmp-v{display:flex;flex-direction:column;align-items:flex-start;gap:0.5rem;min-width:0}
+.cmp-l{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+.cmp-narrow{max-width:30rem;width:100%}
+.cmp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-16) var(--sp-24);max-width:50rem}
+.cmp-col{display:grid;gap:var(--sp-16);max-width:50rem}
+/* цвета */
+.cmp-sws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-16) var(--sp-24)}
+.cmp-sw{display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start}
+.cmp-sw > span{display:block;width:100%;height:4rem;border:1px solid var(--line)}
+.cmp-sw > .cmp-sw-t{display:flex;align-items:center;padding:0 1rem;background:var(--bg);font-size:var(--h3-fluid);font-weight:var(--fw-bold);line-height:1}
+.cmp-sw > .cmp-dark{background:var(--ink)}
+/* типографика и отступы */
+.cmp-type{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:var(--sp-24);align-items:baseline}
+.cmp-type > code{justify-self:start}
+.cmp-type > small{grid-column:2}
+.cmp-num{font-weight:var(--fw-bold);line-height:var(--lh-h);letter-spacing:-.02em}
+.cmp-sp{display:grid;grid-template-columns:8rem 8rem minmax(0,1fr);gap:var(--sp-16);align-items:center}
+.cmp-sp > code{justify-self:start}
+.cmp-sp > span{display:block;height:1rem;background:var(--accent-soft);border:1px solid var(--accent)}
+.cmp-demo:has(.cmp-sp){gap:0.5rem}
+/* иконки */
+.cmp-big{font-size:2rem;display:inline-flex;gap:0.75rem}
+.cmp-ics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-16)}
+.cmp-ic{display:flex;flex-direction:column;align-items:flex-start;gap:0.25rem;padding:var(--sp-16);background:var(--bg-alt)}
+.cmp-ic > .ms{font-size:1.75rem}
+/* компоненты, которые на страницах прилипают или раскрываются: здесь в потоке */
+.cmp-demo > .cookie{position:static}
+.cmp-subnav .subnav{position:static}
+.cmp-subnav .subnav .wrap{padding:0;margin:0}
+.cmp-search .search{max-width:30rem}
+.cmp-phs .cmp-row{align-items:flex-end}
+.cmp-phs .ph{width:12rem}
+.cmp-phs .r-21x9{width:20rem}
+.rich.cmp-rich{max-width:50rem;width:100%;margin:0} /* .rich по центру — здесь у левого края колонки, как в статье */
+.rich.cmp-rich > :is(.ph,.rich-fig){max-width:none} /* как в колонке статьи (.art) */
+/* справка для разработчика под описанием: классы, состояния, поведение */
+.cmp-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.375rem 0.75rem;margin:0.5rem 0 0;font-size:var(--fs-s);line-height:var(--lh-s)}
+.cmp-dl dt{color:var(--text-secondary)}
+.cmp-dl dd{margin:0}
+/* HTML или CSS компонента — раскрывается под примером */
+.cmp-code{border-top:1px solid var(--line);padding-top:0.75rem}
+.cmp-code summary{cursor:pointer;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-link);width:max-content}
+.cmp-code pre{margin:0.75rem 0 0;max-height:28rem;overflow:auto;background:var(--bg-alt);padding:1rem;font-size:var(--fs-s);line-height:var(--lh-s)}
+.cmp .cmp-code code{background:none;padding:0;overflow-wrap:normal;white-space:pre;font-size:1em}
+/* варианты, которые сами раскладка (поля, сетки карточек), — на всю ширину ячейки */
+.cmp-form > .cmp-v,.cmp-demo > .cmp-v,.cmp-ics-g > .cmp-v{align-items:stretch}
+.cmp-form-1{grid-template-columns:minmax(0,1fr);max-width:24.25rem}
+.cmp-ics-g{display:grid;gap:var(--sp-24)}

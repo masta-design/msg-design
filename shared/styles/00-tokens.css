@@ -1,0 +1,35 @@
+/* Создано сборкой из shared/scale.py — не править руками: настройки меняются там (или в панели настроек на локальном сервере). */
+html{font-size:100%}
+:root{
+  --fs-s:0.875rem; --fs-m:1rem; --fs-l:clamp(1rem,0.2193vw + 0.8947rem,1.125rem); /* крупный 16 → 18px */
+  --leading:0.5rem; --leading-s:0.375rem; --leading-h:0.5rem; --leading-narrow:0.25rem;
+  --h1-fluid:clamp(2.0021rem,2.1732vw + 1.5131rem,3.7949rem); /* 32 → 61px */
+  --h2-fluid:clamp(1.5008rem,0.8209vw + 1.3161rem,2.178rem); /* 24 → 35px */
+  --h3-fluid:clamp(1.2994rem,0.4250vw + 1.2037rem,1.65rem); /* 21 → 26px */
+  --h4-fluid:clamp(1.125rem,0.1515vw + 1.0909rem,1.25rem); /* 18 → 20px */
+  --num-step:clamp(2.5rem,1.8182vw + 2.0909rem,4rem); /* 40 → 64px */
+  --num-stat:clamp(2rem,1.2121vw + 1.7273rem,3rem); /* 32 → 48px */
+  --num-price:clamp(1.75rem,0.9091vw + 1.5455rem,2.5rem); /* 28 → 40px */
+  --num-gain:clamp(1.625rem,0.7576vw + 1.4545rem,2.25rem); /* 26 → 36px */
+  --num-csi:clamp(1.5rem,0.6061vw + 1.3636rem,2rem); /* 24 → 32px */
+  --num-phone:clamp(1.375rem,0.4545vw + 1.2727rem,1.75rem); /* 22 → 28px */
+  --num-sum:clamp(1.25rem,0.3030vw + 1.1818rem,1.5rem); /* 20 → 24px */
+  --space-mul:1;
+  --sp-16:clamp(0.75rem,0.4386vw + 0.5395rem,1rem);
+  --sp-18:clamp(0.8125rem,0.5482vw + 0.5493rem,1.125rem);
+  --sp-20:clamp(0.875rem,0.6579vw + 0.5592rem,1.25rem);
+  --sp-24:clamp(1rem,0.8772vw + 0.5789rem,1.5rem);
+  --sp-28:clamp(1.125rem,1.0965vw + 0.5987rem,1.75rem);
+  --sp-32:clamp(1.25rem,1.3158vw + 0.6184rem,2rem);
+  --sp-36:clamp(1.375rem,1.5351vw + 0.6382rem,2.25rem);
+  --sp-40:clamp(1.5rem,1.7544vw + 0.6579rem,2.5rem);
+  --sp-48:clamp(1.75rem,2.1930vw + 0.6974rem,3rem);
+  --sp-56:clamp(2rem,2.6316vw + 0.7368rem,3.5rem);
+  --sp-64:clamp(2.25rem,3.0702vw + 0.7763rem,4rem);
+  --sp-72:clamp(2.5rem,3.5088vw + 0.8158rem,4.5rem);
+  --sp-80:clamp(2.75rem,3.9474vw + 0.8553rem,5rem);
+  --sp-96:clamp(3.25rem,4.8246vw + 0.9342rem,6rem);
+  --sp-120:clamp(4rem,6.1404vw + 1.0526rem,7.5rem);
+  --sp-128:clamp(4.25rem,6.5789vw + 1.0921rem,8rem);
+  --wrap:100rem; --measure:65ch;
+}
