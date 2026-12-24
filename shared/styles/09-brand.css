@@ -1,0 +1,157 @@
+/* ==========================================================
+   Фирменная форма и графика: скос, паттерны, крупная М, стрелка. Всё рисует код, картинки приходят обычными прямоугольными.
+   ========================================================== */
+/* контуры из буквы М логотипа, как маски: цвет даёт фон элемента (--pattern темы).
+   --m — М, --mr — М на боку (место под фото), --m-top — та же М без полей, край в край (футер), --p-realty, --p-auto, --p-life — рисунки карточек направлений,
+   --arr — фирменная стрелка: только карточки «Все сервисы по направлениям» (решение пользователя 2026-12-22) */
+:root{
+  --m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 201 162%22 width=%22201%22 height=%22162%22%3E%3Cg transform=%22%22%3E%3Cpath d=%22M198 0H162.7L118.1 37.49L82.79 67V161.25H104.85L118.1 148V78.49L162.74 41.13H162.8V161.34H184.86L198.1 148.1L198 0Z%22/%3E%3Cpath d=%22M118.16 11.46V0H82.86L38.22 37.49V0H16.16L2.92 13.25V161.25H25L38.22 148V78.49L82.86 41.13Z%22/%3E%3C/g%3E%3C/svg%3E");
+  --mr:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 162 201%22 width=%22162%22 height=%22201%22%3E%3Cg transform=%22translate(161.4 0) rotate(90)%22%3E%3Cpath d=%22M198 0H162.7L118.1 37.49L82.79 67V161.25H104.85L118.1 148V78.49L162.74 41.13H162.8V161.34H184.86L198.1 148.1L198 0Z%22/%3E%3Cpath d=%22M118.16 11.46V0H82.86L38.22 37.49V0H16.16L2.92 13.25V161.25H25L38.22 148V78.49L82.86 41.13Z%22/%3E%3C/g%3E%3C/svg%3E");
+  --m-top:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%222.92 0 195.18 161.34%22 width=%22195.18%22 height=%22161.34%22%3E%3Cpath d=%22M198 0H162.7L118.1 37.49L82.79 67V161.25H104.85L118.1 148V78.49L162.74 41.13H162.8V161.34H184.86L198.1 148.1L198 0Z%22/%3E%3Cpath d=%22M118.16 11.46V0H82.86L38.22 37.49V0H16.16L2.92 13.25V161.25H25L38.22 148V78.49L82.86 41.13Z%22/%3E%3C/svg%3E");
+  --p-realty:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-130 66 1114 1026%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22none%22 stroke=%22%23000%22 stroke-width=%2292%22 stroke-miterlimit=%229%22 d=%22M-280 1146V906L-84 710V470L112 274V34L308 -162M-84 1146V906L112 710V470L308 274V34L504 -162M112 1146V906L308 710V470L504 274V34L700 -162%22/%3E%3C/svg%3E");
+  --p-auto:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-230 66 970 590%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22none%22 stroke=%22%23000%22 stroke-width=%2292%22 stroke-miterlimit=%229%22 d=%22M-566 -39L-166 361L-566 761M-270 -39L130 361L-270 761M26 -39L426 361L26 761M322 -39L722 361L322 761M618 -39L1018 361L618 761%22/%3E%3C/svg%3E");
+  --p-life:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-674 -194 1374 850%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M-1460 -454L-980 -454L-720 -194L-240 -194L20 66L500 66L760 326L1240 326L1500 586L1980 586L1895 678L1415 678L1155 418L675 418L415 158L-65 158L-325 -102L-805 -102L-1065 -362L-1545 -362ZM-1620 -258L-1140 -258L-880 2L-400 2L-140 262L340 262L600 522L1080 522L1340 782L1820 782L1735 874L1255 874L995 614L515 614L255 354L-225 354L-485 94L-965 94L-1225 -166L-1705 -166ZM-1780 -62L-1300 -62L-1040 198L-560 198L-300 458L180 458L440 718L920 718L1180 978L1660 978L1575 1070L1095 1070L835 810L355 810L95 550L-385 550L-645 290L-1125 290L-1385 30L-1865 30ZM-1940 134L-1460 134L-1200 394L-720 394L-460 654L20 654L280 914L760 914L1020 1174L1500 1174L1415 1266L935 1266L675 1006L195 1006L-65 746L-545 746L-805 486L-1285 486L-1545 226L-2025 226Z%22/%3E%3C/svg%3E");
+  --arr:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 790 795%22 width=%22790%22 height=%22795%22%3E%3Cpath d=%22M0 5H574V127H0Z%22/%3E%3Cpath d=%22M690 0L790 100V795H663V227L93 795L8 710Z%22/%3E%3C/svg%3E");}
+.pat{position:absolute;pointer-events:none;background:var(--pattern);-webkit-mask:var(--m) var(--pos,0 0)/var(--sz,8rem) repeat;mask:var(--m) var(--pos,0 0)/var(--sz,8rem) repeat}
+.pat-m{--m:var(--mr);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+/* паттерны направлений: рисунок у каждой карточки свой, система размещения одна, из исходного макета. Сетка 984×656 (3:2, как у картинки, растягивается
+   вместе с ней), левый край 66 — вровень с текстом, сверху от края карточки столько же, полоса 92, шаг 196 (у шевронов — поперёк полосы), наклон 45°, вправо и вниз рисунок уходит за объект.
+   .pat — окно с ровными краями (66, 66), внутри него ездит слой <i> с рисунком. realty — ступени вверх, auto — шевроны вперёд, life — полосы вправо и вниз.
+   --p — доля шага (0 — покой): за целый шаг рисунок совпадает сам с собой, поэтому стыка не видно. --v — шагов в секунду (у всех около 200 единиц сетки).
+   Двигает app.js при наведении мышью; без скрипта рисунок стоит. Справа окна auto и life кончаются за объектом */
+.svc-media > .pat{left:6.7073%;top:10.061%;right:0;bottom:0;overflow:clip;background:none;-webkit-mask:none;mask:none}
+.svc-media > .pat > i{--p:0;position:absolute;background:var(--pattern);-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat}
+.svc-media > .pat > i.is-on{will-change:transform}
+.svc-media > .pat-realty{--m:var(--p-realty);--v:.42}
+.pat-realty > i{left:-21.3508%;top:0;width:121.3508%;height:173.8983%;transform:translate(calc(var(--p)*17.5943%),calc(var(--p)*-42.4951%))}
+.svc-media > .pat-auto{--m:var(--p-auto);right:24.7967%;--v:.675}
+.pat-auto > i{left:-43.9169%;top:0;width:143.9169%;height:100%;transform:translateX(calc(var(--p)*30.5155%))}
+.svc-media > .pat-life{--m:var(--p-life);right:28.8618%;--v:.255}
+.pat-life > i{left:-116.7192%;top:-44.0678%;width:216.7192%;height:144.0678%;transform:translate(calc(var(--p)*53.8574%),calc(var(--p)*30.5882%))}
+.svc[data-theme] .pat{--pattern:var(--pattern-card)}
+/* место под фото: пока фото нет, крупная М тоном */
+.ph::before{content:"";position:absolute;inset:0;background:var(--ph-line);-webkit-mask:var(--mr) 100% 50%/auto 130% no-repeat;mask:var(--mr) 100% 50%/auto 130% no-repeat}
+.hd-photo > .ph::before{-webkit-mask-position:78% 40%;mask-position:78% 40%}
+/* загруженное фото; класс bw — контрастное ч/б (готовым картинкам с неоном он не нужен) */
+.ph > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* hero выше фото (длинный текст на странице сервиса): фото заполняет высоту, по бокам обрезается фон, а не лицо */
+.hd-photo > .ph > img{object-position:55% 50%}
+/* фото чуть отстаёт от прокрутки: растёт от верхнего края, поэтому края рамки не открываются, а в начале страницы кадр прежний. Диагональ стоит на месте.
+   Прокруткой управляет браузер (animation-timeline), скрипта нет; где он так не умеет, фото стоит */
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .hd-photo > .ph{view-timeline:--hero} /* по рамке: у самой картинки ближайшая прокрутка — рамка с overflow */
+  .hd-photo > .ph > img{transform-origin:50% 0;animation:hero-par linear both;animation-timeline:--hero;animation-range:exit 0% exit 100%}
+}}
+@keyframes hero-par{to{transform:scale(1.14)}}
+.ph.bw > img{filter:grayscale(1) contrast(1.12)}
+/* фирменная стрелка знаком: 1em, цвет текста; мельче 20px не ставить */
+.arr{display:inline-block;flex:none;width:1em;height:1em;background:currentColor;-webkit-mask:var(--arr) center/contain no-repeat;mask:var(--arr) center/contain no-repeat}
+
+/* ---------- Скосы ----------
+   Геометрия логотипа: фаска 45° и диагональ буквы М (40°, на боку — 50°). Угол и размер зависят от роли, а не одинаковы везде:
+   - планка (кнопки, номера шагов, плюс у вопроса, чекбокс) — слева сверху и справа снизу, как верхняя планка «С»;
+   - группа карточек — одна большая планка: скос слева сверху у первой и справа снизу у последней, у средних его нет;
+   - картинка в карточке (направления, акции, новости) и сама карточка направления — справа снизу; первый экран — диагональ слева;
+   - отзыв — слева снизу, как хвост реплики; фото — слева снизу; раскрытый вопрос и отдельная карточка — справа снизу.
+   --tl, --tr, --br, --bl — скос угла по горизонтали, --k — отношение высоты к ширине (1 = 45°). У угла со скосом не ставить текст и кнопки.
+   Нет скоса: таблицы, чипы. corner-shape скашивает блок вместе с рамкой, тенью и фокусом; где его нет — clip-path */
+:where(.btn,.ph-play,.ph,.svc-in,.inc,.rv-card,.card,.ct-topic,.hd-bar,.cta,.partner-card,.vs-card,.step-num,.acc-card,.hx-drop,.hx-cont){--tl:0px;--tr:0px;--br:0px;--bl:0px;--k:1}
+.btn,.ph-play{--tl:var(--cut-s);--br:var(--cut-s)}
+.btn-sm{--tl:0.5rem;--br:0.5rem}
+.step-num{--tl:.22em;--br:.22em}
+.ph{--bl:var(--cut-m)}
+.card,.ct-topic,.hd-bar{--br:var(--cut-m)}
+.cta,.partner-card{--tl:var(--cut-l);--br:var(--cut-l)}
+.ha-media .ph{--bl:0px;--br:var(--cut-l)}
+.svc .ph{--bl:0px;--br:var(--cut-l)}
+.rv-card{--bl:calc(var(--cut-l)*.7)}
+.acc-card{--tl:var(--cut-s);--br:var(--cut-s)}
+.acc-cards .acc-card[open]{--br:var(--cut-m)}
+/* группы */
+.ic-grid > .inc{--br:0px}
+.ic-grid > .inc:first-child{--tl:var(--cut-m)}
+.ic-grid > .inc:last-child{--br:var(--cut-m)}
+.ic-grid > .inc[data-theme]:first-child{--tl:var(--cut-l)}
+.ic-grid > .inc[data-theme]:last-child{--br:var(--cut-l)}
+.vs-card:first-child{--tl:calc(var(--cut-l)*.7)}
+.vs-card:last-child{--br:calc(var(--cut-l)*.7)}
+/* направления (скос на .svc-in: размер считается от ширины карточки): у каждой карточки одинаково срезан правый нижний угол, у картинки в ней такой же */
+.svc[data-theme] :is(.svc-in,.ph){--br:14cqi}
+/* выпадающие окна шапки — справа снизу (на телефоне окно контактов снизу экрана, без скоса, 02-header.css) */
+.hx-drop,.hx-cont{--br:var(--cut-m)}
+@media (max-width:47.9375rem){.hx-cont{--br:0px}}
+:is(.btn,.ph-play,.ph,.svc[data-theme] > .svc-in,.ic-grid > .inc,.rv-card,.card,.ct-topic,.hd-bar,.cta,.partner-card,.vs-card,.step-num,.acc-cards .acc-card,.hx-drop,.hx-cont){
+  clip-path:polygon(var(--tl) 0,calc(100% - var(--tr)) 0,100% calc(var(--tr)*var(--k)),100% calc(100% - var(--br)*var(--k)),calc(100% - var(--br)) 100%,var(--bl) 100%,0 calc(100% - var(--bl)*var(--k)),0 calc(var(--tl)*var(--k)))}
+
+@supports not (corner-shape:bevel){:is(.btn,.ph-play):focus-visible{outline-color:currentColor;outline-offset:-5px}} /* clip-path обрезал бы рамку снаружи */
+@supports (corner-shape:bevel){
+  :is(.btn,.ph-play,.ph,.svc[data-theme] > .svc-in,.ic-grid > .inc,.rv-card,.card,.ct-topic,.hd-bar,.cta,.partner-card,.vs-card,.step-num,.acc-cards .acc-card,.hx-drop,.hx-cont){clip-path:none;
+    border-radius:var(--tl) var(--tr) var(--br) var(--bl)/calc(var(--tl)*var(--k)) calc(var(--tr)*var(--k)) calc(var(--br)*var(--k)) calc(var(--bl)*var(--k));corner-shape:bevel}
+}
+/* картинка карточки: при наведении скос растёт. Всегда clip-path, а не corner-shape: так он меняется плавно в любом браузере */
+.svc .svc-media > .ph.ph{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--br)),calc(100% - var(--br)) 100%,0 100%)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .svc .svc-media > .ph.ph{transition:clip-path .35s cubic-bezier(.23,1,.32,1)}
+  .svc:is(a,:has(a)):hover .svc-media > .ph{--br:calc(var(--cut-l)*1.75)}
+  .svc[data-theme]:is(a,:has(a)):hover .svc-media > .ph{--br:24cqi}
+}
+/* первый экран: диагональ исходного макета, от 46% ширины фото вверху до левого нижнего угла */
+.hero-d .hd-photo > .ph{border-radius:0;clip-path:polygon(46.5% 0,100% 0,100% 100%,1% 100%)}
+/* широкий экран: диагональ по сетке — внизу от начала 6-й колонки, вверху до начала 9-й. Левый край фото — 37,4% ширины экрана */
+@container hero (min-width:60rem){
+  .hero-d .hd-photo > .ph{--col:calc((min(100cqi,var(--wrap)) - 2*var(--pad) + var(--sp-24))/12);--x6:calc(12.6cqi + var(--sp-24)/2 - var(--col));--x9:calc(var(--x6) + 3*var(--col));
+    clip-path:polygon(var(--x9) 0,100% 0,100% 100%,var(--x6) 100%)}
+}
+/* форма перед футером: у секции срезан левый нижний угол, под ним видна тёмная подложка футера */
+.sec:has(.lead-sec):not(:has(~ .sec)){background:linear-gradient(45deg,var(--c-navy) calc(var(--sec-py)*1.04 - 1.7rem),var(--surface) calc(var(--sec-py)*1.04 - 1.7rem + 1px)) var(--surface)}
+
+/* ---------- Раскрытие карточек при первом показе ----------
+   Приём «Как это работает» (03-sections.css) для плашек и фото со скосом: край под 45° проходит от левого верхнего угла к правому нижнему, за ним слева
+   выходит текст, следующая карточка стартует через 0,06 с, весь ряд — до 0,7 с. Цветная карточка раскрывается целиком, у карточки без фона — картинка.
+   Край рисует маска, поэтому свои скосы (corner-shape, clip-path) не затронуты. Классы ставит app.js: is-rv — карточка участвует (снимается после показа),
+   is-wait — ещё не показана. Без скрипта и при уменьшенном движении всё видно сразу */
+@property --rv{syntax:"<percentage>";inherits:false;initial-value:100%}
+@media screen and (prefers-reduced-motion:no-preference){
+  .is-rv:is(.vs-card,.inc),.svc[data-theme].is-rv > .svc-in,.svc.is-rv:not([data-theme]) > .svc-in > .svc-media{--rv:100%;
+    -webkit-mask-image:linear-gradient(135deg,#000 var(--rv),transparent var(--rv));mask-image:linear-gradient(135deg,#000 var(--rv),transparent var(--rv));
+    transition:--rv .5s cubic-bezier(.65,0,.15,1) var(--d,0s)}
+  .is-wait:is(.vs-card,.inc),.svc[data-theme].is-wait > .svc-in,.svc.is-wait:not([data-theme]) > .svc-in > .svc-media{--rv:0%}
+  .svc.is-rv .svc-body,.is-rv:is(.vs-card,.inc) > *{transition:opacity .25s ease calc(var(--d,0s) + .15s),translate .4s cubic-bezier(.23,1,.32,1) calc(var(--d,0s) + .15s)}
+  .svc.is-wait .svc-body,.is-wait:is(.vs-card,.inc) > *{opacity:0;translate:-1.5rem 0}
+}
+
+/* ---------- Промпты на месте изображений (служебное, до генерации картинок) ----------
+   Панель поверх места картинки: текст прокручивается внутри, раскладку не меняет. Кнопка внизу экрана прячет все промпты: видна чистая страница */
+.prompt{position:absolute;inset:0.75rem;z-index:2;display:flex;flex-direction:column;gap:0.625rem;padding:0.875rem 0 0.75rem 1rem;background:rgba(255,255,255,.93);color:#0C1C3F;font-size:var(--fs-s);line-height:var(--lh-s);text-align:left}
+.prompt .prompt-t{flex:1;min-height:0;margin:0;padding-right:1rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;line-height:var(--lh-s);color:#0C1C3F}
+.prompt-f{flex:none;display:flex;align-items:center;gap:0.75rem;padding-right:1rem}
+.prompt-f button{flex:none;height:2rem;padding:0 0.75rem;border:0;background:#3900DB;color:#fff;font:var(--fw-bold) var(--fs-s)/1 var(--font);letter-spacing:inherit;cursor:pointer}
+.prompt-f button:hover{background:#2D07B7}
+.hd-photo > .prompt{inset:auto max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad))) var(--sp-72) auto;width:min(32rem,34%);max-height:calc(100% - var(--hdr-h) - 2 * var(--sp-72))}
+@container hero (max-width:59.9375rem){.hd-photo > .prompt{inset:0.75rem 0.75rem auto;top:auto;bottom:0.75rem;width:auto;max-height:none;height:calc(66.6cqi - 1.5rem)}}
+/* картинка уже стоит: только ярлык, промпт открывается по нажатию */
+.prompt-mini > summary{position:absolute;top:0.5rem;right:0.5rem;z-index:3;padding:0.25rem 0.625rem;background:#fff;color:#0C1C3F;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);list-style:none;cursor:pointer}
+.prompt-mini > summary::-webkit-details-marker{display:none}
+.prompt-mini > .prompt{padding-top:2.75rem}
+.hd-photo > .prompt-mini > summary{top:auto;right:1rem;bottom:1rem}
+.hd-photo > .prompt-mini > .prompt{inset:auto 1rem 1rem auto;width:min(32rem,40%);max-height:calc(100% - var(--ht) - 2rem);padding-top:0.875rem;padding-bottom:2.75rem}
+@container hero (max-width:59.9375rem){.hd-photo > .prompt-mini > .prompt{left:1rem;width:auto;height:calc(66.6cqi - 2rem)}}
+/* узкая карточка: кнопка в верхней строке, под ней больше места тексту */
+@container col (max-width:24rem){
+  .prompt{inset:0.5rem;padding-top:3rem}
+  .prompt .prompt-f{position:absolute;top:0.5rem;right:0.5rem;padding:0}
+  .prompt .prompt-f > span{display:none}
+}
+html.no-prompts :is(.prompt,.prompt-mini){display:none}
+.prompt-sw{position:fixed;left:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:var(--z-subnav);height:2.5rem;padding:0 1rem;border:0;background:#0C1C3F;color:#fff;font:var(--fw-medium) var(--fs-s)/1 var(--font);cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+
+/* ---------- Акцентный шрифт Tektur (решение пользователя 2026-12-23) ----------
+   Решает роль текста, а не размер. Tektur (--font-head): H1 и заголовки секций, заголовки внутри связного текста (.rich), крупные цифры, номера шагов,
+   крупные цены и суммы, крупный телефон у формы и в футере. Всё остальное — Montserrat: заголовки карточек, шагов, новостей и акций, вопросы аккордеона,
+   отзывы, меню, кнопки, ссылки, поля. Подключено одно начертание, 500 */
+h1,h2,.rich > :is(h2,h3,h4),.stat b,.rv-num > b,.step-num,.step-n,.tariff-price,.tf-price b,.sv-sum b,.sv-gain b,.po-res b,.po-debt output,.phone-big,.ftr a.ftr-tel,.cmp-num{font-family:var(--font-head);font-weight:500}
+/* карточки каталога и колонки футера: по уровню это h2, по роли — заголовок карточки и меню */
+.svc h2,.ftr h2{font-family:var(--font)}
+/* заголовок карточки к описанию (16px): в обычной колонке около 1,7, на телефоне 1,3, как у шагов; уже 200px уменьшается вместе с колонкой, чтобы длинное слово помещалось */
+:root{--h-card:min(var(--h3-fluid),max(.9375rem,10cqi))}
+.ic-grid > .inc:not([data-theme]) .h4,.pt .h4,.svc:not([data-theme]) :is(h2,h3){font-size:var(--h-card);letter-spacing:-.02em}

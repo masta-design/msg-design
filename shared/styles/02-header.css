@@ -2,18 +2,18 @@
    Шапка (принята 2026-12-05)
    ========================================================== */
 /* затемнение и размытие страницы при открытом меню и окне контактов (на компьютере) */
-.hx-dim{position:fixed;inset:0;z-index:var(--z-dim);background:rgba(17,17,17,.24);-webkit-backdrop-filter:blur(0.375rem);backdrop-filter:blur(0.375rem);opacity:0;pointer-events:none;transition:opacity .2s}
+.hx-dim{position:fixed;inset:0;z-index:var(--z-dim);background:color-mix(in srgb,var(--c-navy) 24%,transparent);-webkit-backdrop-filter:blur(0.375rem);backdrop-filter:blur(0.375rem);opacity:0;pointer-events:none;transition:opacity .2s}
 html.hx-dimmed .hx-dim{opacity:1;pointer-events:auto}
 .hx-logo{display:block;flex-shrink:0;justify-self:start}
 .hx-logo img{display:block;width:auto;max-width:none}
-.hx-item{display:inline-flex;align-items:center;gap:0.25rem;height:2.5rem;padding:0 1rem;border:0;border-radius:999px;background:none;font:var(--fw-medium) var(--fs-m)/1 var(--font);color:var(--text-primary);cursor:pointer;white-space:nowrap;transition:background .15s}
-.hx-item:hover{text-decoration:none;color:var(--text-primary)}
+.hx-item{display:inline-flex;align-items:center;gap:0.25rem;height:2.5rem;padding:0 1rem;border:0;background:none;font:var(--fw-medium) var(--fs-m)/1 var(--font);letter-spacing:inherit;color:var(--text-primary);cursor:pointer;white-space:nowrap;transition:background .15s}
+.hx-item:hover{color:var(--text-primary)}
 .hx-item .ms{transition:transform .16s;color:var(--text-secondary)}
 .hx-item[aria-expanded="true"] .ms{transform:rotate(180deg)}
 .hx-right{display:flex;align-items:center;gap:0.5rem}
 /* иконки телефона и поиска — без обводки */
-.hx-ico{width:3rem;height:3rem;flex-shrink:0;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-primary);font-size:1.375rem;transition:background .15s}
-.hx-ico:hover{background:rgba(17,17,17,.06);color:var(--text-primary);text-decoration:none}
+.hx-ico{width:3rem;height:3rem;flex-shrink:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-primary);font-size:1.375rem;transition:background .15s}
+.hx-ico:hover{background:color-mix(in srgb,var(--c-navy) 6%,transparent);color:var(--text-primary)}
 .hx-right .btn{margin-left:1rem}
 /* шапка при прокрутке (классы ставит скрипт, блок «Шапка при прокрутке» в app.js):
    - вниз от верха страницы шапка уезжает вместе со страницей, как обычный блок, без смены вида;
@@ -21,21 +21,20 @@ html.hx-dimmed .hx-dim{opacity:1;pointer-events:auto}
    - при прокрутке вверх выезжает сверху уже компактной (is-shown: top 0, плавно), вниз — уезжает обратно;
    - у самого верха страницы снова полная (на фото hero — прозрачная).
    Спрятанная шапка — sticky с top на свою высоту выше экрана: дальше она не уезжает и готова выехать */
-/* шапка белая: на страницах без фото — сразу, на страницах с hero на всю ширину — прозрачная, пока не прилипла; снизу тень 1px, когда прилипла */
+/* шапка цвета страницы: на страницах без фото — сразу, на страницах с hero на всю ширину — прозрачная, пока не прилипла; снизу тень 1px, когда прилипла */
 /* margin-bottom меняется с той же анимацией, что высота строки (.2s ease): сумма всё время 96px, контент под шапкой не дёргается */
-.hx{position:sticky;top:calc(-1 * var(--hdr-h) - env(safe-area-inset-top,0px));z-index:var(--z-header);padding-top:env(safe-area-inset-top,0px);background:var(--bg);transition:top var(--hdr-move),background .2s,box-shadow .2s,margin-bottom .2s ease}
+.hx{position:sticky;top:calc(-1 * var(--hdr-h) - env(safe-area-inset-top,0px));z-index:var(--z-header);padding-top:env(safe-area-inset-top,0px);background:var(--surface);transition:top var(--hdr-move),background .2s,box-shadow .2s,margin-bottom .2s ease}
 /* компактная прячется ровно на свою высоту (2px — запас на тень): выезжает вплотную к подменю, без щели между ними */
 .hx.is-stuck{top:calc(-1 * var(--hdr-stuck) - env(safe-area-inset-top,0px) - 2px)}
 .hx.is-shown{top:0}
-.hx.is-stuck{box-shadow:0 1px 1px rgba(17,17,17,.08)}
-/* прилипшая шапка — полупрозрачный белый фон с сильным размытием под ним (как у подменю страницы, --glass-*).
-   Фон и размытие — в ::before: backdrop-filter на самой шапке сломал бы окна поиска, контактов и мобильное меню (position:fixed внутри шапки) */
+.hx.is-stuck{box-shadow:0 1px 1px color-mix(in srgb,var(--c-navy) 8%,transparent)}
+/* прилипшая шапка — фон страницы (как у подменю страницы, --glass-*), лежит в ::before */
 .hx.is-stuck{background:transparent}
 .hx::before{content:"";opacity:0;transition:opacity .2s;position:absolute;inset:0;z-index:-1;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);pointer-events:none}
 .hx.is-stuck::before{opacity:1}
 /* смена вида за краем экрана — без анимации (класс на мгновение ставит скрипт) */
 .hx.is-quiet,.hx.is-quiet::before,.hx.is-quiet *{transition:none!important}
-.hx-logo img{transition:height .2s,filter .2s}
+.hx-logo img{transition:height .2s}
 .hx.is-stuck .hx-bar .hx-logo img{height:2.5rem}
 .hx.is-stuck{margin-bottom:calc(var(--hdr-h) - var(--hdr-stuck))}
 .hx.is-stuck .hx-bar{height:var(--hdr-stuck)}
@@ -43,26 +42,28 @@ html.hx-dimmed .hx-dim{opacity:1;pointer-events:auto}
 html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 /* текущий раздел и текущая страница — синим */
 /* пункт меню в строке шапки: текущий раздел — капсула, без синего (как поверх фото hero) */
-.hx .hx-pill .hx-item.is-cur{background:rgba(17,17,17,.06)}
+.hx .hx-pill .hx-item.is-cur{background:color-mix(in srgb,var(--c-navy) 6%,transparent)}
 .hx-prod.is-cur,.hx-prod.is-cur > .ms,.hx-m-ln.is-cur,.hx-acc summary .is-cur{color:var(--text-link)}
 /* управление с клавиатуры: заметная рамка фокуса */
-.hx :is(a,button,summary):focus-visible,.hx-search :is(a,button,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hx :is(a,button,summary):focus-visible,.hx-search :is(a,button,input):focus-visible{outline:2px solid var(--action);outline-offset:2px}
 .hx .hx-item:focus-visible{outline-offset:-2px}
 /* выпадающее окно: без тени; открывается быстро, содержимое соседних пунктов сменяется со сдвигом */
-.hx-drop{position:absolute;top:100%;background:var(--bg);overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-0.375rem);
+.hx-drop{position:absolute;top:100%;background:var(--surface);overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-0.375rem);
   transition:opacity .16s,transform .16s,height .22s ease,visibility 0s .16s}
 .hx.is-open .hx-drop{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s,height .22s ease}
 .hx-pane{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;transition:opacity .18s,transform .22s ease,visibility 0s .18s}
 .hx-pane.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .22s ease}
 .hx-pane.from-r{transform:translateX(2.5rem)}
 .hx-pane.from-l{transform:translateX(-2.5rem)}
-.hx-head{display:inline-flex;align-items:center;gap:2px;margin-bottom:0.75rem;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-secondary)}
-.hx-head:hover{color:var(--text-link);text-decoration:none}
+.hx-head{display:inline-flex;align-items:center;gap:2px;margin-bottom:1rem;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-secondary)}
+.hx-head:hover{color:var(--text-link)}
 .hx-all{display:inline-flex;align-items:center;gap:2px;margin-top:1.5rem;font-weight:var(--fw-medium)}
 /* пункт меню: крупное название и мелкое описание (контраст как в H3) */
 .hx-prod{display:flex;gap:0.875rem;padding:0.625rem 0.75rem;margin:0 -0.75rem;border-radius:0;color:var(--text-primary);transition:background .12s}
-.hx-prod:hover{background:var(--bg-alt);text-decoration:none;color:var(--text-primary)}
-.hx-prod > .ms{flex-shrink:0;font-size:1.5rem;margin-top:2px;color:var(--text-primary)}
+.hx-prod:hover{color:var(--text-primary)}
+.hx-prod > .ms{flex-shrink:0;font-size:1.75rem;margin-top:0;color:var(--text-link)}
+/* значки сервисов залитые, как в «Карточках с иконкой»; стрелки и служебные иконки контурные */
+:is(.hx-prod,.hx-m-ln) > .ms{font-variation-settings:"FILL" 1,"wght" 500,"GRAD" 0,"opsz" 24}
 .hx-prod b{display:block;font-weight:var(--fw-medium);font-size:var(--h4-fluid);line-height:var(--lh-h)}
 .hx-prod small{display:block;margin-top:2px;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
 .hx-svc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem}
@@ -73,7 +74,19 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 .hx .hx-bar{position:relative;height:var(--hdr-h);transition:height .2s;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2rem}
 /* меню — ссылки с шевронами без своей подложки */
 .hx-pill{display:flex;gap:2px;padding:0.25rem}
-.hx .hx-item:hover,.hx .hx-item[aria-expanded="true"]{background:var(--bg-alt)}
+/* подложка под пунктом при наведении — одна на меню и одна на каждое выпадающее окно: переезжает с пункта на пункт.
+   Элемент .hx-glide добавляет и двигает скрипт (блок «Переезжающая подложка» в app.js); is-on — видна, is-over — пункт, под которым она стоит */
+.hx-pill,.hx-pane{isolation:isolate}
+.hx-pill{position:relative}
+.hx-glide{position:absolute;top:0;left:0;z-index:-1;background:var(--card);opacity:0;pointer-events:none;
+  transition:transform .25s cubic-bezier(.23,1,.32,1),width .25s cubic-bezier(.23,1,.32,1),height .25s cubic-bezier(.23,1,.32,1),clip-path .25s cubic-bezier(.23,1,.32,1),opacity .15s,background .15s}
+.hx-glide.is-on{opacity:1}
+/* нижний пункт узкого окна (is-cut ставит скрипт): угол подложки срезан вдоль среза окна, зазор до среза — 16px, как справа.
+   Срез = срез окна − отступы подложки от края окна (16px справа и 24px снизу) + 16px × √2 */
+.hx-pane .hx-glide{--gc:0px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--gc)),calc(100% - var(--gc)) 100%,0 100%)}
+.hx-pane .hx-glide.is-cut{--gc:max(0px,var(--cut-m) - 2.5rem + 1.414rem)}
+/* своя плашка текущего раздела уступает место подложке */
+.hx .hx-pill .hx-item.is-cur.is-over{background:transparent}
 .hx .hx-right{justify-self:end}
 .hx .hx-drop{top:calc(100% + 0.5rem);border-radius:0}
 .hx .hx-pane{padding:2rem 2.5rem 2.25rem}
@@ -83,24 +96,26 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 .hx.is-open .hx-drop{transition:opacity .16s,transform .16s,height .22s ease,left .22s ease,width .22s ease}
 .hx .hx-pane[data-w]{padding:1.25rem 1.75rem 1.5rem}
 .hx-col{display:flex;flex-direction:column;gap:0.25rem}
-.hx .hx-prod b{font-size:var(--fs-l);line-height:var(--lh)}
+.hx .hx-prod b{font-size:1.25rem;line-height:1.625rem;letter-spacing:-.02em}
+.hx .hx-prod small{margin-top:0.25rem;color:var(--c-slate-2)} /* подпись заметно мельче и светлее названия: контраст с белым 5,7, с серым 4,9 */
+.hx .hx-pane .hx-col{gap:0.5rem}
 /* кнопки телефона и поиска — белые круги, как капсула меню */
 /* кнопки телефона и поиска: на белой шапке — светло-серые круги, на фото — белые с тенью 1px */
 /* кнопки телефона, поиска и бургера: на белой шапке (и прилипшей) — без подложки, при наведении иконка синяя;
-   полупрозрачные белые круги — только поверх фото hero (.hx-over ниже), там они отделяют иконку от фона */
+   поверх синего hero — белые, при наведении плашка тёмно-синяя (.hx-over ниже) */
 .hx .hx-ico{background:none}
 .hx .hx-ico:hover,.hx .hx-ico[aria-expanded="true"]{background:none;color:var(--text-link)}
 /* окно контактов: на компьютере — под кнопкой телефона, справа по её краю */
 /* по вертикали — как выпадающее меню (.hx-drop): обёртка кнопки на всю высоту строки шапки, окно на 0.5rem ниже строки */
 .hx .hx-right{align-self:stretch}
 .hx-cont-wrap{position:relative;align-self:stretch;display:flex;align-items:center}
-.hx-cont{position:absolute;top:calc(100% + 0.5rem);right:-4rem;width:23.75rem;background:var(--bg);border-radius:0;padding:1.5rem 1.75rem 1.75rem;z-index:6;
+.hx-cont{position:absolute;top:calc(100% + 0.5rem);right:-4rem;width:23.75rem;background:var(--surface);border-radius:0;padding:1.5rem 1.75rem 1.75rem;z-index:6;
   display:flex;flex-direction:column;align-items:flex-start;animation:hx-cont-in .16s ease}
 .hx-cont[hidden]{display:none}
-.hx-tel{font-size:var(--num-phone);line-height:var(--lh-h);font-weight:var(--fw-bold);color:var(--text-primary)}
-.hx-tel:hover{color:var(--text-link);text-decoration:none}
+.hx-tel{font-size:var(--h3-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);color:var(--text-primary)}
+.hx-tel:hover{color:var(--text-link)}
 .hx-cont-x,.hx-cont-call,.hx-cont-bg{display:none}
-.hx-cont-bg{position:fixed;inset:0;z-index:calc(var(--z-sheet) - 1);background:rgba(17,17,17,.4)}
+.hx-cont-bg{position:fixed;inset:0;z-index:calc(var(--z-sheet) - 1);background:color-mix(in srgb,var(--c-navy) 40%,transparent)}
 .hx-cont-dl{margin:1.5rem 0 0;display:flex;flex-direction:column;gap:0.875rem;width:100%}
 .hx-cont-dl p{margin:0;line-height:var(--lh)}
 .hx-cont-dl p a{font-weight:var(--fw-medium)}
@@ -114,12 +129,12 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 /* логотип: 64px, на узком экране плавно до 48px (высота капсулы меню), не меньше */
 /* логотип 48px — высота капсулы меню */
 .hx-bar .hx-logo img{height:3rem}
-/* меню — сразу за логотипом, кнопки справа; промежутки — токен --sp-64 */
-.hx .hx-bar{grid-template-columns:max-content max-content 1fr;column-gap:var(--sp-64)} /* промежутки логотип — меню — правая часть резиновые: 64px от 1680px, 36px на 768px (решение пользователя 2026-12-06) */
+/* меню по центру строки, логотип и кнопки по краям; когда места мало, меню сдвигается к логотипу, промежутки — токен --sp-64 */
+.hx .hx-bar{grid-template-columns:minmax(max-content,1fr) max-content minmax(max-content,1fr);column-gap:var(--sp-64)} /* промежутки логотип — меню — правая часть резиновые: 64px от 1680px, 36px на 768px (решение пользователя 2026-12-06) */
 .hx-burger,.hx-mnav{display:none}
 /* кнопка телефона (Д1): пока номер помещается — капсула с одним номером, без иконки, номер набран как пункты меню;
    когда строке не хватает места, скрипт ставит no-num — номер скрывается, остаётся круг с иконкой того же размера, что у поиска */
-.hx .hx-phone{width:auto;padding:0 1rem;border-radius:999px;white-space:nowrap}
+.hx .hx-phone{width:auto;padding:0 1rem;white-space:nowrap}
 .hx .hx-phone .ms{display:none}
 .hx-ph-num{color:inherit;font:var(--fw-medium) var(--fs-m)/1 var(--font)}
 .hx.no-num .hx-phone{width:3rem;padding:0}
@@ -152,7 +167,7 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
   .hx .hx-phone .ms{display:inline-block}
   .hx .hx-ph-num{display:none}
   .hx .hx-burger{display:flex}
-  .hx-mnav{position:fixed;inset:0;z-index:var(--z-menu);background:var(--bg);flex-direction:column;overflow-y:auto;overscroll-behavior:contain;animation:hx-in .16s ease}
+  .hx-mnav{position:fixed;inset:0;z-index:var(--z-menu);background:var(--surface);flex-direction:column;overflow-y:auto;overscroll-behavior:contain;animation:hx-in .16s ease}
   .hx-mnav:not([hidden]){display:flex}
   /* строка меню повторяет строку шапки: та же высота и отступ сверху, логотип того же размера (у прилипшей — меньше),
      чтобы логотип и крестик стояли ровно там, где были логотип и бургер */
@@ -160,7 +175,7 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
   .hx.is-stuck .hx-m-top .hx-logo img{height:2.25rem}
   .hx-m-top .hx-logo img{height:2.75rem}
   .hx-m-top .hx-logo{display:flex;align-items:center;min-height:2.75rem}
-  .hx-mnav .hx-ico{background:var(--bg-alt)}
+  .hx-mnav .hx-ico{background:var(--card)}
   .hx-m-body{padding:0.5rem var(--pad) 0}
   /* заголовки разделов крупно, пункты — обычным текстом; все зоны нажатия не ниже 44px */
   .hx-acc summary,.hx-m-plain{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.5rem;padding:0.375rem 0;cursor:pointer;list-style:none;
@@ -169,16 +184,14 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
   .hx-m-plain{padding-right:2.75rem}
   .hx-pm{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;flex-shrink:0}
   .hx-pm .acc-pm{margin:0}
-  .hx-minus,.hx-acc[open] .hx-plus{display:none}
-  .hx-acc[open] .hx-minus{display:block}
-  .hx-m-plain:hover{text-decoration:none;color:var(--text-primary)}
+  .hx-m-plain:hover{color:var(--text-primary)}
   .hx-acc-b{padding:0 0 1rem}
   .hx-m-grp + .hx-m-grp{margin-top:1.5rem}
   .hx-m-h{margin:0.25rem 0 0}
   .hx-m-grid{display:grid;gap:0 1.5rem}
   .hx-m-h a{display:inline-flex;align-items:center;gap:2px;min-height:2.75rem;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-secondary)}
   .hx-m-ln{display:flex;align-items:center;gap:0.75rem;min-height:3rem;padding:0.25rem 0;font-size:var(--fs-m);line-height:var(--lh);color:var(--text-primary)}
-  .hx-m-ln:hover{text-decoration:none;color:var(--text-link)}
+  .hx-m-ln:hover{color:var(--text-link)}
   .hx-m-ln .ms{font-size:1.5rem;flex-shrink:0}
   .hx-acc-b .hx-all{display:flex;align-items:center;min-height:3rem;margin-top:0.25rem}
   .hx-m-foot .hx-tel{display:flex;align-items:center;min-height:3rem}
@@ -208,12 +221,12 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 }
 @keyframes hx-sheet-in{from{transform:translateY(100%)}to{transform:none}}
 /* окно поиска */
-.hx-search{position:fixed;inset:0;z-index:var(--z-search);background:rgba(17,17,17,.4);-webkit-backdrop-filter:blur(0.5rem);backdrop-filter:blur(0.5rem);display:flex;justify-content:center;align-items:flex-start;padding-top:7.5rem;animation:hx-in .16s ease}
+.hx-search{position:fixed;inset:0;z-index:var(--z-search);background:color-mix(in srgb,var(--c-navy) 40%,transparent);-webkit-backdrop-filter:blur(0.5rem);backdrop-filter:blur(0.5rem);display:flex;justify-content:center;align-items:flex-start;padding-top:7.5rem;animation:hx-in .16s ease}
 .hx-search[hidden]{display:none}
 /* только поле: иконка, ввод, крестик. Иконка и крестик не сжимаются, поле ввода ужимается (min-width:0) —
    иначе на телефоне input по своей ширине выталкивал крестик за край окна, а иконка сжималась до нуля.
    Рамку фокуса у поля не рисуем: курсор в поле и так виден */
-.hx-s-in{width:55rem;max-width:calc(100% - 2rem);background:var(--bg);border-radius:0;padding:0.5rem 0.75rem 0.5rem 1.5rem}
+.hx-s-in{width:55rem;max-width:calc(100% - 2rem);background:var(--surface);border-radius:0;padding:0.5rem 0.75rem 0.5rem 1.5rem}
 .hx-s-field{display:flex;align-items:center;gap:1rem;height:4.5rem;font-size:1.75rem}
 .hx-s-field > .ms,.hx-s-x{flex-shrink:0}
 .hx-s-field input{flex:1;min-width:0;border:0;outline:0;background:none;font:var(--fw-regular) var(--h3-fluid)/var(--lh-h) var(--font);color:var(--text-primary)}
@@ -231,15 +244,15 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 
 /* поле поиска на странице 404 */
 .search{position:relative;flex:1;max-width:30rem}
-.search input{width:100%;height:2.75rem;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 1rem 0 2.625rem;font:var(--fs-m) var(--font);background:var(--bg-alt);color:var(--text-primary)}
-.search input:focus{outline:none;border-color:var(--accent);background:var(--bg)}
+.search input{width:100%;height:2.75rem;border:1px solid var(--control);border-radius:0;padding:0 1rem 0 2.625rem;font:var(--fs-m) var(--font);background:var(--card);color:var(--text-primary)}
+.search input:focus{outline:none;border-color:var(--action);background:var(--surface)}
 .search-ico{position:absolute;left:0.875rem;top:50%;transform:translateY(-50%);font-size:var(--fs-m);pointer-events:none}
-.search-drop{display:none;position:absolute;top:3.25rem;left:0;right:0;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 32px rgba(0,0,0,.1);padding:1rem;z-index:var(--z-header)}
+.search-drop{display:none;position:absolute;top:3.25rem;left:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 32px color-mix(in srgb,var(--c-navy) 10%,transparent);padding:1rem;z-index:var(--z-header)}
 .search:focus-within .search-drop{display:block}
 .search-drop .caption{margin-bottom:0.5rem}
 .search-chips{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem}
 .search-res a{display:flex;justify-content:space-between;align-items:center;padding:0.625rem 0.5rem;border-radius:0;color:var(--text-primary)}
-.search-res a:hover{background:var(--bg-alt);text-decoration:none}
+.search-res a:hover{background:var(--card)}
 .search-res .caption{margin:0}
 .search-all{display:block;margin-top:0.5rem;padding:0.5rem;font-weight:var(--fw-bold);border-top:1px solid var(--line)}
 
@@ -250,18 +263,31 @@ html.hx-pinned{--hdr-vis:var(--hdr-stuck)}
 .crumbs a{color:var(--text-secondary)}
 .crumbs a:hover{color:var(--text-link)}
 /* шапка поверх hero на всю ширину (hx-over ставит сборка, когда страница начинается с hero D): пока страница не прокручена, шапка прозрачная,
-   логотип, пункты меню и шевроны белые, кнопки телефона и поиска — белые круги с тенью 1px. Hero заходит под шапку, сверху на фото —
+   логотип, пункты меню и шевроны белые, кнопки телефона и поиска белые без подложки. Hero заходит под шапку, сверху на фото —
    плавный градиент от тёмного к прозрачному (ease-in-out, 240px; часть hero: уезжает вместе с ним) */
 .hx-over:not(.is-stuck){background:transparent}
-.hx-over:not(.is-stuck) .hx-bar .hx-logo img{filter:brightness(0) invert(1)}
-.hx-over:not(.is-stuck) .hx-pill .hx-item,.hx-over:not(.is-stuck) .hx-pill .hx-item .ms{color:var(--text-inverse-primary)}
-.hx-over:not(.is-stuck) .hx-pill .hx-item:hover,.hx-over:not(.is-stuck) .hx-pill .hx-item[aria-expanded="true"]{background:rgba(255,255,255,.14)}
-/* текущий раздел на фото — белый текст на полупрозрачной белой капсуле (синий на фото плохо читается) */
-.hx-over:not(.is-stuck) .hx-pill .hx-item.is-cur,.hx-over:not(.is-stuck) .hx-pill .hx-item.is-cur .ms{color:var(--text-inverse-primary)}
-.hx-over:not(.is-stuck) .hx-pill .hx-item.is-cur{background:rgba(255,255,255,.2)}
-/* кнопки телефона и поиска на фото — полупрозрачные белые круги с размытием, иконки белые */
-.hx-over:not(.is-stuck) .hx-right .hx-ico{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(0.5rem);backdrop-filter:blur(0.5rem);color:var(--text-inverse-primary)}
-.hx-over:not(.is-stuck) .hx-right .hx-ico:hover,.hx-over:not(.is-stuck) .hx-right .hx-ico[aria-expanded="true"]{background:rgba(255,255,255,.3);color:var(--text-inverse-primary)}
-.hx-over ~ main > .hero-d:first-child .hd-photo > .ph::after{background:linear-gradient(180deg,rgba(17,17,17,0.6) 0px,rgba(17,17,17,0.592) 1.25rem,rgba(17,17,17,0.566) 2.5rem,rgba(17,17,17,0.523) 3.75rem,rgba(17,17,17,0.461) 5rem,rgba(17,17,17,0.385) 6.25rem,rgba(17,17,17,0.3) 7.5rem,rgba(17,17,17,0.215) 8.75rem,rgba(17,17,17,0.139) 10rem,rgba(17,17,17,0.077) 11.25rem,rgba(17,17,17,0.034) 12.5rem,rgba(17,17,17,0.008) 13.75rem,rgba(17,17,17,0) 15rem),var(--hd-shade)}
+/* первый экран синий или тёмно-синий: и с фото под шапкой (hx-over; на светлых фонах сборка ставит on-light), и простой, которому шапка повторяет фон (00-themes.css) */
+:is(.hx-over:not(.is-stuck,.on-light),.hx:not(.is-stuck):has(~ main > .hero:is([data-theme=blue],[data-theme=night]):first-child)){
+  /* на фирменных фонах логотип одноцветный, как в брендбуке: на синем и тёмно-синем — бирюзовый */
+  & .hx-bar .hx-logo img{content:url(msg-logo-light.svg)}
+  & .hx-pill .hx-item,& .hx-pill .hx-item .ms{color:var(--text-inverse-primary)}
+  & .hx-pill .hx-glide{background:var(--c-navy)}
+  /* текущий раздел на фото — белый текст на тёмно-синей плашке (синий на фото плохо читается) */
+  & .hx-pill .hx-item.is-cur,& .hx-pill .hx-item.is-cur .ms{color:var(--text-inverse-primary)}
+  & .hx-pill .hx-item.is-cur{background:var(--c-navy)}
+  /* заявка на синем — бирюзовая, как главная кнопка синей темы */
+  & .hx-lead{background:var(--c-aqua);color:var(--c-navy)}
+  & .hx-lead:hover{background:var(--c-aqua-light);color:var(--c-navy)}
+  /* телефон, поиск и бургер на синем — белые без подложки, как на белой шапке; при наведении и открытом окне плашка тёмно-синяя.
+     Полупрозрачный белый на синем не использовать: получается сиреневый (решение пользователя 2026-12-23) */
+  & .hx-right .hx-ico{background:none;color:var(--text-inverse-primary)}
+  & .hx-right .hx-ico:hover,& .hx-right .hx-ico[aria-expanded="true"]{background:var(--c-navy);color:var(--text-inverse-primary)}
+}
+/* на тёмно-синем плашка пункта меню и кнопки светлее фона, иначе её не видно */
+.hx:not(.is-stuck):has(~ main > .hero[data-theme=night]:first-child,~ main > .hero:first-child > .hd-photo[data-theme=night]) :is(.hx-pill :is(.hx-glide,.hx-item.is-cur),.hx-right .hx-ico:is(:hover,[aria-expanded="true"])){background:var(--c-navy-2)}
+/* логотип на бирюзовом — синий */
+.hx:not(.is-stuck):has(~ main > .hero[data-theme=aqua]:first-child,~ main > .hero:first-child > .hd-photo[data-theme=aqua]) .hx-bar .hx-logo img{content:url(msg-logo-blue.svg)}
+/* крошки продолжают фон первого экрана на всю ширину окна; 1px сверху и снизу закрывает щель от дробных высот */
+.crumbs:has(~ main > .hero[data-theme]:first-child){background:var(--surface);box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(-1px -100vmax)}
 .hx-over ~ main > .hero-d:first-child{margin-top:calc(-1 * var(--hdr-h) - env(safe-area-inset-top,0px))}
-.hx-over ~ main > .hero-d:first-child .hd-photo{padding-top:calc(var(--hdr-h) + env(safe-area-inset-top,0px));min-height:calc(clamp(min(30rem,80svh),62svh,42.5rem) + var(--hdr-h))}
+.hx-over ~ main > .hero-d:first-child .hd-photo{--ht:calc(var(--hdr-h) + env(safe-area-inset-top,0px))}

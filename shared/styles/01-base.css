@@ -1,13 +1,19 @@
 @charset "utf-8";
 /* ==========================================================
    МСГ — прототип раздела «Сервисы», этап 1
-   Токены: Inter, чёрный/серые, синий акцент. Ширина контента 1600px, отдельные секции тянутся на всю ширину экрана.
+   Визуальный стиль по брендбуку (ветка visual-style, 2026-12-22): Montserrat, темы секций, скосы из логотипа (09-brand.css).
+   Контент занимает всю ширину экрана до 2560px; после 1680px вместе с экраном растёт корневой размер (scale.py, ROOT_WIDE).
    ========================================================== */
 :root{
-  --ink:#111111; --ink-2:#555555;
-  --border-strong:#8A8A8A; /* только для рамок и разделителей, не для текста */
   /* Текст сайта: 3 размера, 3 толщины, 3 цвета + те же 3 на тёмном фоне.
      Заголовки (h1–h4), крупные цифры/цены/телефоны и иконки в эту систему не входят. */
+  /* Сетка: 12 колонок с промежутком --sp-24. --col-N — ширина N колонок внутри блока во всю ширину контента (проценты считаются там, где стоит var()).
+     Блок по центру на чётном числе колонок (4, 6, 8, 10) встаёт краями точно по линиям сетки */
+  --col-4:calc((100% + var(--sp-24))*4/12 - var(--sp-24)); --col-6:calc((100% + var(--sp-24))*6/12 - var(--sp-24));
+  --col-8:calc((100% + var(--sp-24))*8/12 - var(--sp-24)); --col-10:calc((100% + var(--sp-24))*10/12 - var(--sp-24));
+  --col-5:calc((100% + var(--sp-24))*5/12 - var(--sp-24)); --col-7:calc((100% + var(--sp-24))*7/12 - var(--sp-24));
+  /* одна колонка с промежутком внутри половины секции (6 колонок): поле, которое сужает текст ровно на колонку */
+  --half-col:calc((100% + var(--sp-24))/6);
   --lh-l:var(--lh); /* размеры текста --fs-s, --fs-m, --fs-l — 00-tokens.css (настройки в scale.py) */
   /* Высота строки — формулой «размер шрифта + добавка» (calc(1em + …)): добавка постоянная, поэтому чем крупнее текст, тем плотнее строки
      (текст 16px — 24px, h1 32px — 40px, h1 76px — 84px). Плотность всей типографики настраивается добавками:
@@ -16,21 +22,17 @@
      Добавки меняйте в :root: var() внутри --lh подставляется там, где переменная объявлена, а готовая высота строки наследуется числом. */
   /* заголовки внутри колонки сетки (карточки, шаги): как обычные (--h3-fluid, --h4-fluid), но в узкой колонке мельче — cqi, 1% ширины колонки (контейнер col).
      Колонка только уменьшает заголовок, не увеличивает: иначе карточка во всю ширину телефона получала бы заголовок крупнее заголовка секции.
-     h4 ограничен 2cqi + 14.8px (18px в колонке 160px), h3 — 2cqi + 16px (20px в колонке 200px); не меньше 16 и 18px */
-  --h4-col:min(var(--h4-fluid),max(1rem,2cqi + .925rem)); --h3-col:min(var(--h3-fluid),max(1.125rem,2cqi + 1rem));
+     h4 ограничен 2cqi + 12.8px (16px в колонке 160px: Montserrat шире), h3 — 2cqi + 16px (20px в колонке 200px); не меньше 15 и 18px */
+  --h4-col:min(var(--h4-fluid),max(.9375rem,2cqi + .8rem)); --h3-col:min(var(--h3-fluid),max(1.125rem,2cqi + 1rem));
   /* добавки --leading, --leading-s, --leading-h, --leading-narrow — 00-tokens.css (настройки в scale.py) */
   --lh:calc(1em + var(--leading)); --lh-s:calc(1em + var(--leading-s)); --lh-h:calc(1em + var(--leading-h));
   /* Размеры текста и высота строки — в rem (1rem = 16px при обычных настройках): текст растёт вместе с размером шрифта, который пользователь выбрал в браузере или системе.
-     --fs-l плавный: 16px на экране до 768px, 18px от 1680px, между ними плавно (как отступы --sp-N) — на телефоне не крупнее 16px.
+     --fs-l: 16px на экране до 767px, шире — как h4 (19–20px): на телефоне не крупнее 16px.
      --measure — наибольшая длина строки длинного текста (лид, абзацы): около 65 знаков, дальше строку трудно читать. */
-  --fw-regular:400; --fw-medium:500; --fw-bold:700;
-  --text-primary:var(--ink); --text-secondary:var(--ink-2); --text-link:var(--accent); --text-link-hover:var(--accent-hover);
-  /* Цвета валидации — исключение из палитры текста */
-  --text-error:#D23B3B; --text-success:#1E7B3A;
-  --text-inverse-primary:#FFFFFF; --text-inverse-secondary:#BDBDBD; --text-inverse-link:#8FA8FF;
-  --line:rgba(0,0,0,.11); /* прозрачный чёрный: контраст линии одинаков на белом и сером фоне */ --bg:#FFFFFF; --bg-alt:#F6F6F6;
-  --ph:#E5E5E5; --ph-line:#BDBDBD;
-  --accent:#2457F5; --accent-hover:#1A44C8; --accent-soft:#EEF2FF;
+  --fw-regular:500; --fw-medium:500; --fw-bold:600; /* текст */
+  --fw-head:500; --fw-num:500; /* заголовки h1–h4 и крупные цифры */
+  --text-inverse-primary:var(--c-white); /* белый поверх hero: шапка, пока страница не прокручена */
+  --field-bg:var(--c-white); --field-text:var(--c-navy); --field-hint:var(--c-slate); /* поля ввода и светлые плашки на фото — белые в любой теме */
   --r-btn:0; --r-card:0;
   /* Слои (z-index) элементов поверх страницы, снизу вверх. Внутри компонентов (подложки тарифов, кнопка play, номер шага) —
      местные 0, 1, 2: они действуют только внутри своего блока */
@@ -43,46 +45,71 @@
   --z-search:200;   /* окно поиска */
   --z-sheet:210;    /* шторка контактов на телефоне (затемнение под ней на 1 ниже) */
   --z-menu:220;     /* мобильное меню */
+  --z-tip:320;      /* подсказка «Номер скопирован» */
   --z-header-top:300; /* шапка с открытым мобильным меню или шторкой — над всем */
   /* --wrap, --measure, --h1-fluid…--h4-fluid, --num-*, --sp-* — 00-tokens.css (настройки в scale.py) */
-  --pad-base:2.5rem; --pad:max(var(--pad-base),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)); /* поля по краям; не меньше выреза экрана сбоку (горизонтальный iPhone) */
+  --pad-base:3.75rem; --pad:max(var(--pad-base),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)); /* поля по краям; не меньше выреза экрана сбоку (горизонтальный iPhone) */
   /* Гибкие отступы --sp-N (формула — в scale.py): N px на широком экране, на узком меньше, между ними плавно.
      Отступы меньше 16px (иконка — текст, внутри кнопок и полей), зоны нажатия 44px и отступ под маркер списка — фиксированные.
      Ширину колонок в расчётах (слайдеры) считать через те же токены, что и gap. */
-  --sec-py:var(--sp-96); /* единый верхний и нижний отступ всех секций */
+  --sec-py:var(--sp-104); /* единый верхний и нижний отступ всех секций */
   --same-gap:var(--sp-128); /* расстояние между соседними секциями с одним фоном */
-  --stats-py:var(--sp-48); /* секция с цифрами — компактная полоса, вертикальные отступы меньше */
+  --stats-py:var(--sp-96); /* секция с цифрами: чуть меньше обычной секции */
   --hero-top:var(--sp-32); /* отступ hero от хлебных крошек */
-  --hero-gap:var(--sp-96); /* расстояние от hero до следующей белой секции */
-  --glass-bg:rgba(255,255,255,.72); --glass-blur:blur(1.5rem) saturate(1.6); /* полупрозрачный фон с размытием: прилипшая шапка и подменю */
-  --hdr-move:.4s cubic-bezier(.22,.61,.36,1); /* выезд и уход шапки; с ней же двигаются подменю и липкие заголовки */
+  --hero-gap:var(--sp-104); /* расстояние от hero до следующей секции того же фона */
+  --glass-bg:var(--c-grey); --glass-blur:none; /* фон прилипшей шапки и подменю: сплошной, как у страницы (полупрозрачный белый над синими секциями давал сиреневый). */
+  --hdr-move:.25s cubic-bezier(.22,.61,.36,1); /* выезд и уход шапки; с ней же двигаются подменю и липкие заголовки */
   --hdr-h:6rem; --hdr-stuck:4.5rem; --hdr-vis:0px; --subnav-h:3.5625rem; /* --hdr-h: высота шапки; --hdr-stuck: высота прилипшей при прокрутке; --hdr-vis: сколько шапка закрывает сверху сейчас (0, когда спрятана или не прилипла) */
-  --font:'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font:'Montserrat', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-head:'Tektur', var(--font); /* акцентный шрифт: где он стоит — конец 09-brand.css */
 }
+/* ---------- Темы секций ----------
+   Палитра, роли и пять тем (белая, серая, бирюзовая, синяя, тёмно-синяя) — 00-themes.css, собирается из shared/themes.py с проверкой контраста.
+   Компоненты берут цвет только по роли, поэтому любая секция работает на любом фоне. Тему секции задаёт alt в blocks.py, тему карточки — data-theme;
+   data-theme="accent" и "panel" — плашки, которые сами подбирают цвет под фон секции. Чисел и --c-… в компонентах не писать; исключение —
+   то, что не зависит от темы: плашки на фото, шапка, затемнения, тени. */
+.card,.cta,.partner-card,.tf-h:not(.c0){--action-2:var(--action-2-in)} /* вторая кнопка внутри карточки, в том числе в шапке тарифа */
+/* имена, которыми пользуются остальные стили; объявлены на каждой теме, иначе var() осталась бы от страницы */
+:root,.sec,.form-card,.hx,.crumbs,.hx-drop,.hx-cont,.hx-mnav,[data-theme]{--text-primary:var(--text);--text-secondary:var(--text-2);--text-link:var(--link);--text-link-hover:var(--link);--text-error:var(--error);--text-success:var(--success);color:var(--text)}
+.sec,[data-theme]{background:var(--surface)}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:calc(var(--hdr-vis) + var(--subnav-h) + 1rem)}
-body{margin:0;font-family:var(--font);font-size:var(--fs-m);line-height:var(--lh);font-weight:var(--fw-regular);color:var(--text-primary);background:var(--bg);-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:var(--font);font-size:var(--fs-m);line-height:var(--lh);font-weight:var(--fw-regular);color:var(--text-primary);background:var(--surface);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
 img{max-width:100%;display:block}
 a{color:var(--text-link);text-decoration:none}
-a:hover{color:var(--text-link-hover);text-decoration:underline}
+a:hover{color:var(--text-link-hover)}
+/* наведение на ссылку: линия вырастает слева направо, при уходе курсора уезжает вправо (решение пользователя 2026-12-23). В тексте на несколько строк идёт по строкам.
+   --ul — толщина, чуть тоньше штриха букв (Montserrat 500, 16px — около 1,5px); --ul:0px — без линии: карточки, меню, кнопки. --tail — место шеврона справа, под ним линии нет,
+   --ub — подъём линии у ссылки с полями. Отступ снизу съеден таким же отрицательным полем, раскладку не меняет */
+a,button.link-more,.acc-all button{--ul:clamp(1px,.0875em,2px);--tail:0px;--ub:0px;padding-bottom:.1em;margin-bottom:-.1em;
+  background:linear-gradient(currentColor,currentColor) right var(--tail) bottom var(--ub)/0 var(--ul) no-repeat}
+:is(a,button.link-more,.acc-all button):has(> .ms:last-child){--tail:1.45em}
+.acc-all button:has(> .ms:last-child){--tail:1.6em}
+/* без линии: логотипы, кнопки, меню, подменю страницы, заголовки-ссылки, карточки целиком, крупный телефон. Задаётся в покое, а не в :hover:
+   иначе при наведении линия растёт в длину и одновременно тает по толщине — выглядит рывком */
+:is(a:has(> :is(img,svg)),.rv-src,.btn,.chip,.hx-item,.hx-ico,.hx-head,.hx-prod,.hx-tel,.hx-m-plain,.hx-m-ln,.search-res a,.subnav a.sn,a.svc,.svc-cover,.svc :is(h2,h3) a,.sec-head h2 a,.ftr a.ftr-tel,.phone-big,.file,.ct-pill,a.inc,a.adv,.pg-num,.pg-next,.art-toc a){--ul:0px}
+:is(a,button.link-more,.acc-all button):not(:disabled):hover{background-position:left 0 bottom var(--ub);background-size:calc(100% - var(--tail)) var(--ul)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){a,button.link-more,.acc-all button{transition:background-size .2s cubic-bezier(.23,1,.32,1)}}
 /* тихая ссылка: цветом окружающего текста, без подчёркивания; при наведении синяя с подчёркиванием (сервисы в карточках «Стать партнёром») */
 a.link-quiet{color:inherit}
-a.link-quiet:hover{color:var(--text-link);text-decoration:underline}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a.link-quiet:hover{color:var(--text-link)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 h1,h2,h3,h4,p{margin:0}
 /* переносы строк: в заголовках строки примерно равной длины, одно слово не остаётся на последней строке;
    в абзацах и списках браузер избегает короткой последней строки. Неразрывные пробелы ставит сборка (typo.py) */
 h1,h2,h3,h4,h5,.h1,.h2,.h3,.h4{text-wrap:balance}
 p,li,blockquote,figcaption{text-wrap:pretty}
 /* заголовки адаптивные: шкала из scale.py (00-tokens.css), плавно от 360 до 1680px: h1 32–61px, h2 24–35, h3 21–26, h4 18–20 */
-h1,.h1{font-size:var(--h1-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.02em}
-h2,.h2{font-size:var(--h2-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.015em}
-h3,.h3{font-size:var(--h3-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.01em}
-h4,.h4{font-size:var(--h4-fluid);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:normal}
+ul{list-style:square} li::marker{color:var(--link)} /* квадратный маркер рифмуется с логотипом */
+h1,.h1{font-size:var(--h1-fluid);line-height:var(--lh-h);font-weight:var(--fw-head);letter-spacing:-.03em}
+h2,.h2{font-size:var(--h2-fluid);line-height:var(--lh-h);font-weight:var(--fw-head);letter-spacing:-.03em}
+h3,.h3{font-size:var(--h3-fluid);line-height:var(--lh-h);font-weight:var(--fw-head);letter-spacing:-.02em}
+h4,.h4{font-size:var(--h4-fluid);line-height:var(--lh-h);font-weight:var(--fw-head);letter-spacing:-.015em}
 .lead{max-width:var(--measure);font-size:var(--fs-l);line-height:var(--lh-l);color:var(--text-secondary)}
 .small{font-size:var(--fs-s);line-height:var(--lh-s)}
 .caption{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
 .muted{color:var(--text-secondary)}
+.nw{white-space:nowrap} /* слово с дефисом не рвётся; знака неразрывного дефиса в Montserrat нет */
 ul.plain{list-style:none;margin:0;padding:0}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
 /* страница не ниже экрана, футер всегда внизу: на короткой странице main растягивается и прижимает футер к низу */
@@ -92,29 +119,31 @@ ul.plain{list-style:none;margin:0;padding:0}
 .page[hidden]{display:none}
 
 /* ---------- Кнопки ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;height:3rem;padding:0 1.5rem;border-radius:var(--r-btn);font:var(--fw-bold) var(--fs-m)/1 var(--font);border:1.5px solid var(--accent);cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,color .15s,border-color .15s}
-.btn:hover{text-decoration:none}
-.btn-primary{background:var(--accent);color:var(--text-inverse-primary)}
-.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--text-inverse-primary)}
-.btn-secondary{background:var(--bg);color:var(--text-link)}
-.btn-secondary:hover{background:var(--accent-soft);color:var(--text-link-hover)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;height:3rem;padding:0 1.5rem;border-radius:var(--r-btn);font:var(--fw-medium) var(--fs-m)/1 var(--font);letter-spacing:inherit;border:0;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,color .15s,scale .16s cubic-bezier(.23,1,.32,1)} /* планка из логотипа: срезаны левый верхний и правый нижний углы (09-brand.css) */
+/* отклик на нажатие: мышь и палец */
+@media (prefers-reduced-motion:no-preference){.btn:active:not(:disabled){scale:.97}}
+.btn-primary{background:var(--action);color:var(--on-action)}
+.btn-primary:hover{background:var(--action-hover);color:var(--on-action)}
+.btn-secondary{background:var(--action-2);color:var(--on-action-2)}
+.btn-secondary:hover{background:var(--action-2-hover);color:var(--on-action-2)}
 .btn-sm{height:2.5rem;padding:0 1rem;font-size:var(--fs-s)}
 .btn-block{width:100%}
 /* текстовая ссылка «… >» (рядом с заголовком секции, в карточках, «Показать все города») — обычной толщины */
 .link-more{font-weight:var(--fw-regular)}
+.sec-head > .link-more{flex:none;white-space:nowrap}
 .btns{display:flex;gap:0.75rem;flex-wrap:wrap}
 
 /* ---------- Чипы ---------- */
-.chip{display:inline-flex;align-items:center;gap:0.375rem;height:2.25rem;padding:0 0.875rem;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text-primary);font:var(--fw-medium) var(--fs-s)/1 var(--font);cursor:pointer}
-.chip:hover{border-color:var(--border-strong);text-decoration:none;color:var(--text-primary)}
-.chip.is-active{background:var(--ink);border-color:var(--ink);color:var(--text-inverse-primary)}
+.chip{display:inline-flex;align-items:center;gap:0.375rem;height:2.25rem;padding:0 0.875rem;border:1px solid var(--line);border-radius:0;background:transparent;color:var(--text-primary);font:var(--fw-medium) var(--fs-s)/1 var(--font);cursor:pointer}
+.chip:hover{border-color:var(--control);color:var(--text-primary)}
+.chip.is-active{background:var(--text);border-color:var(--text);color:var(--surface)}
 .chip .count{color:var(--text-secondary);font-weight:var(--fw-regular)}
-.chip.is-active .count{color:var(--text-inverse-secondary)}
+.chip.is-active .count{color:inherit}
 
 /* ---------- Заглушки ---------- */
-.ph{position:relative;background:var(--ph);border:1.5px dashed var(--ph-line);border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s);padding:1rem;overflow:hidden}
+.ph{position:relative;background:var(--ph);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s);padding:1rem;overflow:hidden}
 .ph span{max-width:21.25rem}
-.ph-play{height:3.5rem;border-radius:999px;background:var(--bg);border:1.5px solid var(--ph-line);display:flex;align-items:center;justify-content:center;gap:0.5rem;padding:0 1.5rem 0 1.125rem;font:var(--fw-medium) var(--fs-m)/1 var(--font);color:var(--text-primary);margin:0 auto 0.75rem;cursor:pointer;white-space:nowrap}
+.ph-play{position:relative;z-index:1;height:3.5rem;border:0;background:var(--field-bg);display:flex;align-items:center;justify-content:center;gap:0.5rem;padding:0 1.5rem 0 1.125rem;font:var(--fw-medium) var(--fs-m)/1 var(--font);color:var(--field-text);margin:0 auto 0.75rem;cursor:pointer;white-space:nowrap}
 .ph-play .ms{font-size:1.5rem}
 .r-16x9{aspect-ratio:16/9}.r-4x3{aspect-ratio:4/3}.r-3x2{aspect-ratio:3/2}.r-1x1{aspect-ratio:1/1}.r-3x4{aspect-ratio:3/4}.r-21x9{aspect-ratio:21/9}
 

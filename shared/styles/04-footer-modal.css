@@ -1,50 +1,62 @@
 /* ==========================================================
    Футер
    ========================================================== */
-/* тёмная полоса на всю ширину экрана, содержимое в ширину контента */
-.ftr{background:var(--ink);color:var(--text-inverse-secondary)}
-.ftr-card{max-width:var(--wrap);margin:0 auto;display:flex;flex-direction:column;gap:var(--sp-120);min-height:35rem;padding:4.5rem var(--pad) 3rem}
-.ftr a{color:var(--text-inverse-primary)}
-.ftr a:hover{color:var(--text-inverse-link)}
-/* колонки разделов сайта, промежуток, «Контакты» */
-.ftr-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 4rem minmax(min-content,1fr);column-gap:var(--sp-40)}
-.ftr-cols > .ftr-contacts{grid-column:6}
-.ftr .ftr-h{font-size:var(--fs-m);line-height:var(--lh);letter-spacing:normal;font-weight:var(--fw-regular);color:var(--text-inverse-secondary);margin-bottom:var(--sp-16)}
-.ftr-cols li{font-size:var(--fs-l);line-height:var(--lh-l);padding:0.25rem 0}
-.ftr-cols li a.ftr-tel{font-weight:var(--fw-bold)}
-.ftr-cols .btn{margin-top:var(--sp-20)}
-.ftr .btn-secondary{background:transparent;color:var(--text-inverse-primary);border-color:var(--text-inverse-primary)}
-.ftr .btn-secondary:hover{background:var(--bg);color:var(--text-primary)}
-.ftr-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:var(--sp-40)}
-.ftr-brand{display:flex;flex-direction:column;gap:var(--sp-20)}
-.ftr-brand p{max-width:22.5rem;font-size:var(--fs-s);line-height:var(--lh-s)}
-/* логотип клиента белым: файл тёмный, цвет меняет фильтр */
-a.ftr-logo{display:block;align-self:flex-start}
-a.ftr-logo img{display:block;height:5rem;width:auto;filter:brightness(0) invert(1)}
-.ftr-legal{display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-20);font-size:var(--fs-s);line-height:var(--lh-s);text-align:right}
+/* тёмная тема (data-theme=night) на всю ширину экрана: слева логотип и контакты одним блоком, справа колонки ссылок, под ними верх одной крупной М
+   в ширину контента, в самом низу — копирайт и документы. Линий в футере нет (решение пользователя 2026-12-23) */
+.ftr{position:relative;overflow:clip}
+.ftr-main,.ftr-bottom{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad)}
+.ftr-main{padding-top:var(--sp-104)}
+/* М: градиент брендбука ездит под неподвижной буквой, на курсор не отвечает. --show — какая доля высоты буквы видна */
+.ftr-m{--show:.3;position:relative;overflow:clip;max-width:calc(var(--wrap) - 2*var(--pad));width:calc(100% - 2*var(--pad));margin:var(--sp-80) auto 0;aspect-ratio:195.18/calc(161.34*var(--show));
+  -webkit-mask:var(--m-top) 0 0/100% auto no-repeat;mask:var(--m-top) 0 0/100% auto no-repeat}
+.ftr-m > i{position:absolute;inset:0 -20% 0 0;background:linear-gradient(90deg,var(--c-aqua),var(--c-blue) 82%);animation:ftr-sway 26s ease-in-out infinite alternate}
+@keyframes ftr-sway{to{transform:translateX(-16.6667%)}}
+@media (prefers-reduced-motion:reduce){.ftr-m > i{right:0;animation:none}}
+/* 4 + 8 колонок сетки: контакты и четыре колонки ссылок по 2 */
+.ftr-main{display:grid;grid-template-columns:minmax(0,var(--col-4)) minmax(0,1fr);gap:var(--sp-24)}
+.ftr a{color:var(--text-primary)}
+.ftr a:hover{color:var(--text-link)}
+.ftr-contacts{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-16)}
+.ftr-mail{font-size:var(--h4-fluid);line-height:var(--lh);letter-spacing:-.02em}
+.ftr-contacts .btn{height:4rem;padding:0 2rem;margin-top:var(--sp-24)}
+.ftr a.ftr-tel{font-size:var(--num-price);line-height:var(--lh-h);font-weight:var(--fw-head);letter-spacing:-.04em;white-space:nowrap}
+.ftr .btn,.ftr .btn:hover{color:var(--on-action)}
+/* колонки разделов сайта и «Контакты» */
+.ftr-cols{display:grid;grid-template-columns:repeat(4,minmax(min-content,1fr));column-gap:var(--sp-24)}
+.ftr-cols > div:not(:last-child){padding-right:var(--sp-16)}
+.ftr .ftr-h{font-size:var(--fs-m);line-height:var(--lh);letter-spacing:normal;font-weight:var(--fw-regular);color:var(--text-secondary);margin-bottom:0.75rem}
+.ftr-cols li{padding:0.3125rem 0}
+.ftr-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--sp-40);padding-block:var(--sp-40)}
+.ftr-bottom{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+/* логотип над телефоном: рисует маска, цвет — --link темы */
+a.ftr-logo{display:block;width:clamp(9rem,13vw,14rem);margin-bottom:var(--sp-32);aspect-ratio:522/162;background:var(--link);-webkit-mask:url(msg-logo.svg) center/100% 100% no-repeat;mask:url(msg-logo.svg) center/100% 100% no-repeat}
+.ftr-bottom > p{flex:none}
+.ftr-legal ul{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0.25rem var(--sp-32)}
 .ftr-legal li{padding:2px 0}
-.ftr-legal a{color:var(--text-inverse-secondary)}
+.ftr-legal a{color:var(--text-secondary)}
 
 /* ==========================================================
    Модальное окно
    ========================================================== */
 /* Панель справа на всю высоту экрана (решение пользователя 2026-12-05); затемнение и размытие — как у .hx-dim под меню шапки */
-.modal{position:fixed;inset:0;z-index:var(--z-modal);background:rgba(17,17,17,.24);-webkit-backdrop-filter:blur(0.375rem);backdrop-filter:blur(0.375rem);
-  display:flex;justify-content:flex-end;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .25s}
+.modal{position:fixed;inset:0;z-index:var(--z-modal);background:color-mix(in srgb,var(--c-navy) 24%,transparent);-webkit-backdrop-filter:blur(0.375rem);backdrop-filter:blur(0.375rem);
+  display:flex;justify-content:flex-end;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 .modal.is-open{opacity:1;visibility:visible;transition:opacity .2s}
-.modal-box{background:var(--bg);border-radius:0;width:35rem;max-width:100%;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-40);position:relative;
-  transform:translateX(100%);transition:transform .25s ease}
-.modal.is-open .modal-box{transform:none}
-@media (prefers-reduced-motion:reduce){.modal,.modal-box{transition:none}}
-.modal-x{position:absolute;top:1rem;right:1rem;width:2.5rem;height:2.5rem;border-radius:50%;border:0;background:var(--bg-alt);font-size:1.25rem;cursor:pointer;color:var(--text-primary)}
+.modal-box{background:var(--surface);border-radius:0;width:35rem;max-width:100%;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-40);position:relative;
+  transform:translateX(100%);transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.modal.is-open .modal-box{transform:none;transition-duration:.35s} /* закрывается быстрее, чем открывается */
+/* «Номер скопирован» рядом с номером телефона; цвета обратные фону, на котором стоит номер (задаёт app.js) */
+.tel-tip{position:fixed;z-index:var(--z-tip);padding:0.375rem 0.75rem;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);white-space:nowrap;pointer-events:none;opacity:0;translate:0 0.25rem;transition:opacity .15s ease,translate .15s cubic-bezier(.23,1,.32,1)}
+.tel-tip.is-on{opacity:1;translate:none}
+.modal-x{position:absolute;top:1rem;right:1rem;width:2.5rem;height:2.5rem;border:0;background:var(--card);font-size:1.25rem;cursor:pointer;color:var(--text-primary)}
 .modal-x:hover{background:var(--line)}
 /* открытое окно: прокрутка страницы заблокирована, место под полосу прокрутки остаётся — страница не сдвигается (как у мобильного меню) */
 html.modal-lock{overflow:hidden;scrollbar-gutter:stable}
 .modal-sub{margin-top:0.375rem}
 .modal-box > .form-wrap,.modal-box > .fw-partner{margin-top:1.25rem}
-.mtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0.25rem;background:var(--bg-alt);padding:0.25rem;border-radius:0;margin:var(--sp-20) 0 0.25rem}
+.mtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0.25rem;background:var(--card);padding:0.25rem;border-radius:0;margin:var(--sp-20) 0 0.25rem}
 .mtabs button{border:0;background:none;padding:0.625rem 0.5rem;border-radius:0;font:var(--fw-medium) var(--fs-s)/1rem var(--font);color:var(--text-secondary);cursor:pointer}
-.mtabs button.is-active{background:var(--bg);color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.mtabs button.is-active{background:var(--surface);color:var(--text-primary);box-shadow:0 1px 4px color-mix(in srgb,var(--c-navy) 8%,transparent)}
 .only-cert{display:none}
 .mode-cert .only-cert{display:block}
 
@@ -53,7 +65,7 @@ html.modal-lock{overflow:hidden;scrollbar-gutter:stable}
    ========================================================== */
 /* Полоска внизу экрана слева: текст и кнопка в ряд при любой ширине. Под шапкой, меню и окном заявки (--z-cookie) */
 .cookie{position:fixed;left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right));bottom:calc(1rem + env(safe-area-inset-bottom));z-index:var(--z-cookie);max-width:34rem;
-  display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--bg);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.1)}
+  display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px color-mix(in srgb,var(--c-navy) 10%,transparent)}
 .cookie[hidden]{display:none}
 .cookie p{flex:1;margin:0;font-size:var(--fs-s);line-height:var(--lh-s)}
 .cookie .btn{flex:none}

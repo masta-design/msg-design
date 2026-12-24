@@ -59,7 +59,7 @@ PAGES = [
 ]
 
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+        '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Tektur:wght@500&display=swap" rel="stylesheet">'
         # иконки Google Material Symbols, стиль Sharp (Apache 2.0): в дизайне — шрифт Google Fonts, <i class="ms" data-i="имя"> (глиф рисует ::before);
         # в вёрстке — свой SVG-спрайт только с нужными иконками
         '<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">')
@@ -78,6 +78,8 @@ def build_css():
     """Склеивает части из shared/styles/ по порядку имён в assets/styles.css (порядок важен для каскада)."""
     src = os.path.join(HERE, 'styles')
     import scale
+    import themes
+    themes.write(src)  # палитра, роли и темы фона → styles/00-themes.css; при слабом контрасте сборка останавливается
     scale.write(src)  # глобальные размеры (текст, заголовки, цифры, отступы) → styles/00-tokens.css
     parts = sorted(f for f in os.listdir(src) if f.endswith('.css'))
     css = ''.join(open(os.path.join(src, f), encoding='utf-8').read() for f in parts)
@@ -98,7 +100,8 @@ def build():
         hdr = header(active, folder)
         if content.startswith('<section class="hero hero-d'):
             # страница начинается с hero D (фото на всю ширину): шапка лежит поверх фото, пока страница не прокручена
-            hdr = hdr.replace('<header class="hx">', '<header class="hx hx-over">', 1)
+            light = any('class="hd-photo" data-theme="%s"' % t in content for t in ('white', 'light', 'aqua'))  # светлый первый экран: шапка обычных цветов
+            hdr = hdr.replace('<header class="hx">', '<header class="hx hx-over%s">' % (' on-light' if light else ''), 1)
             if cr:  # крошки ставим на фото, а не белой полосой над ним
                 content = content.replace('<div class="hd-text">', cr.replace('class="wrap crumbs"', 'class="crumbs hd-crumbs"') + '<div class="hd-text">', 1)
                 cr = ''

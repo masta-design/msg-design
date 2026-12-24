@@ -5,6 +5,8 @@ import itertools
 import json
 import re
 
+import themes
+from demo import LOGOS
 from blocks import I, M, ann, btn, accordion, img_cards, documents, head, stats, icon_cards, reviews, partners_slider, geography, gallery, cta
 
 F = 'Заголовок секции до двух строк'
@@ -14,7 +16,7 @@ FT = 'Короткое описание элемента в одну-две ст
 
 # ---------- Настройки секций ----------
 # У каждой секции одно демо и окно «Настройки» рядом с ярлыком. Сборка заранее собирает секцию во всех сочетаниях настроек,
-# на странице видно одно сочетание, остальные скрыты (атрибут data-cfg); переключает их app.js. Фон «Белый / Серый» — в том же окне.
+# на странице видно одно сочетание, остальные скрыты (атрибут data-cfg); переключает их app.js. Фон — в том же окне.
 
 def opt(label, key, options, when=None, default=None):
     """Настройка: options = [(значение, подпись), ...]; when = (ключ, [значения]) — показывать, только когда другая настройка такая;
@@ -70,10 +72,11 @@ def _fields(items):
 
 def cfg_block(anchor, title, settings, render, bg=True, info=None):
     """Пометка с окном «Настройки» и секция во всех сочетаниях настроек (см. CFG).
-    info = (поля, поведение): поля — список для _fields, поведение — список фраз; окно показывает их под настройками."""
+    info = (поля, поведение): поля — список для _fields, поведение — список фраз; окно показывает их под настройками.
+    bg — выбор фона: все темы из shared/themes.py; False — без выбора."""
     settings = list(settings)
     fields, about = info or ([], [])
-    cfg = json.dumps(dict(settings=settings, bg=bg, fields=_fields(fields), about=list(about)), ensure_ascii=False)
+    cfg = json.dumps(dict(settings=settings, bg=themes.options() if bg else [], fields=_fields(fields), about=list(about)), ensure_ascii=False)
     return ann('', title, anchor, cfg) + CFG(settings, render)
 
 
@@ -107,7 +110,7 @@ def documents_demo():
 
 
 def img_cards_demo():
-    """«Карточки с фото»: (настройки, render). В ряду до трёх карточек; одна или две делят ширину пополам. Карточка всегда вертикальная."""
+    """«Карточки с фото»: (настройки, render). Сколько в ряду, решает ширина секции. Карточка всегда вертикальная."""
     cards6 = [dict(img='изображение карточки, 3:2', title='Заголовок карточки', desc=FT, price='от 0 000 ₽ <small>/ на 1 год</small>', href='#'),
               dict(img='изображение карточки, 3:2', title='Заголовок карточки', text=FT, href='#', links=[('Ссылка', '#', '0 000 ₽')] * 3),
               dict(img='изображение карточки, 3:2', until='До 00 месяца', title='Заголовок карточки', text=FT, href='#'),
@@ -146,7 +149,7 @@ def reviews_demo():
 
 def partners_demo():
     """«Логотипы»: (настройки, render)."""
-    return [], lambda: partners_slider(F, FL, ['партнёр %d' % i for i in range(1, 9)], button=btn('Действие'))
+    return [], lambda: partners_slider(F, FL, LOGOS, button=btn('Действие'))
 
 
 GEO_DEMO = [('Первая услуга', ['Город %d' % i for i in range(1, 25)]), ('Вторая услуга', ['Город %d' % i for i in range(1, 61)])]

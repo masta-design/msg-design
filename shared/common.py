@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import blocks as B
+from demo import LOGOS
 from cities import TIRES
 from blocks import (I, L, M, ph, head, sec, btn, check_list, hero, hero_banner, hero_banner_price, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
                     geography, gallery, reviews, documents, lead_form, cta, partner_block, partners_slider,
@@ -69,9 +70,9 @@ HX_SEC = {'services': 'services', 'clients': 'clients', 'partners': 'partners', 
 
 
 def hx_logo():
-    """Логотип клиента; высота задаётся в стилях (в строке шапки 40–64px, в мобильном меню 40–44px)."""
+    """Логотип клиента, цветная версия брендбука (на фирменных фонах стили берут одноцветный: на синем и тёмно-синем — бирюзовый msg-logo-light.svg, на бирюзовом — синий msg-logo-blue.svg); высота задаётся в стилях (в строке шапки 40–64px, в мобильном меню 40–44px)."""
     return ('<a class="hx-logo" href="%s" aria-label="МультиСервисГарант, на главную">'
-            '<img src="../shared/assets/msg-logo.svg" alt=""></a>' % L('home'))
+            '<img src="../shared/assets/msg-logo-color.svg" alt=""></a>' % L('home'))
 
 
 def hx_all(text='Все сервисы', k='services'):
@@ -150,8 +151,7 @@ def header(active='services', page=''):
 
     # мобильное меню: разделы аккордеоном (плюс и минус, как в аккордеоне сайта), сервисы по группам с иконками, внизу заявка и колл-центр
     def acc(key, title, body):
-        pm = ('<span class="hx-pm" aria-hidden="true"><i class="ms ms-b acc-pm hx-plus" data-i="add"></i>'
-              '<i class="ms ms-b acc-pm hx-minus" data-i="remove"></i></span>')
+        pm = '<span class="hx-pm" aria-hidden="true"><span class="acc-pm"></span></span>'
         return ('<details class="hx-acc"><summary><span%s>%s</span>%s</summary><div class="hx-acc-b">%s</div></details>'
                 % (' class="is-cur"' if key == sec else '', title, pm, body))
 
@@ -193,8 +193,8 @@ SHOW_LAB = True  # ссылка на демо-страницу варианто�
 
 
 def footer(active='', page=''):
-    """Футер — тёмная полоса на всю ширину экрана, содержимое в ширину контента: колонки разделов сайта, после промежутка «Контакты»;
-    внизу слева крупный логотип и под ним копирайт, справа столбиком служебные ссылки."""
+    """Футер — тёмная тема на всю ширину экрана, содержимое в ширину контента: слева логотип, телефон, почта и «Оставить заявку»,
+    справа колонки разделов сайта; под ними крупный верх буквы М, в самом низу копирайт и служебные ссылки."""
     def col(title, items, cls=''):
         return '<div%s><h2 class="ftr-h">%s</h2><ul class="plain">%s</ul>' % (cls, title, ''.join('<li><a href="%s">%s</a></li>' % (u, t) for t, u in items))
     links = lambda items: [(t, L(k)) for t, k in items]
@@ -202,18 +202,16 @@ def footer(active='', page=''):
         col('Наши сервисы', [('Все сервисы', L('services')), ('Сервисы для недвижимости', L('realty')), ('Сервисы для авто', L('auto')),
                              ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
         col('Клиентам', links(NAV_CLIENTS)), col('Партнёрам', links(NAV_PARTNERS)), col('Информация', links(NAV_INFO))])
-    contacts = ('<div class="ftr-contacts"><h2 class="ftr-h">Контакты</h2><ul class="plain"><li><a class="ftr-tel" href="tel:%s">%s</a></li>'
-                '<li><a href="mailto:info@msgrf.ru">info@msgrf.ru</a></li></ul>%s</div>' % (PHONE_TEL, PHONE, lead_btn(active, page, 'secondary')))
+    contacts = ('<div class="ftr-contacts"><a class="ftr-logo" href="%s" aria-label="МультиСервисГарант, на главную"></a><a class="ftr-tel" href="tel:%s">%s</a>'
+                '<a class="ftr-mail" href="mailto:info@msgrf.ru">info@<wbr>msgrf.ru</a>%s</div>' % (L('home'), PHONE_TEL, PHONE, lead_btn(active, page, 'primary')))
     legal = ''.join('<li><a href="%s">%s</a></li>' % x for x in [(L('privacy'), 'Политика обработки персональных данных'),
                                                                  (L('consent'), 'Согласие на обработку персональных данных'),
                                                                  (L('blocks'), 'Библиотека секций (для команды)'),
                                                                  (L('components'), 'Библиотека компонентов (для команды)')]
                     + ([(L('lab'), 'Демо-страница вариантов (временно)')] if SHOW_LAB else []))
-    return ('<footer class="ftr"><div class="ftr-card"><div class="ftr-cols">%s%s</div><div class="ftr-bottom">'
-            '<div class="ftr-brand"><a class="ftr-logo" href="%s" aria-label="МультиСервисГарант, на главную"><img src="../shared/assets/msg-logo.svg" alt=""></a>'
-            '<p>© 2026 ООО «МультиСервисГарант»</p></div>'
-            '<div class="ftr-legal"><ul class="plain">%s</ul></div></div></div></footer>'
-            % (cols, contacts, L('home'), legal))
+    return ('<footer class="ftr" data-theme="night"><div class="ftr-main">%s<div class="ftr-cols">%s</div></div>'
+            '<div class="ftr-m" aria-hidden="true"><i></i></div><div class="ftr-bottom"><p>© 2026 ООО «МультиСервисГарант»</p><div class="ftr-legal"><ul class="plain">%s</ul></div></div></footer>'
+            % (contacts, cols, legal))
 
 
 # «Чем МСГ отличается от агрегатора» (секция «Сравнение», vs_table) — на главной и «О компании».
@@ -333,7 +331,7 @@ def related(keys, alt=False, group='realty'):
 
 # Общие цифры компании, одинаковые на всех страницах
 FIGURES = [('500 000+', 'клиентов с 2023 года'), ('500+', 'исполнителей работают по договору с МСГ'),
-           ('24/7', 'работает колл&#8209;центр'), ('9,5+', 'индекс удовлетворённости клиентов (CSI)')]
+           ('24/7', 'работает <span class="nw">колл-центр</span>'), ('9,5+', 'индекс удовлетворённости клиентов (CSI)')]
 
 
 def stats_std(alt=False):
@@ -363,7 +361,7 @@ def why(items, alt=False, title='Почему выбирают МСГ', id='why'
 
 
 def partner_card():
-    """Вход для партнёров на каталогах физлиц: партнёрский блок в серой карточке, на белой секции."""
+    """Вход для партнёров на каталогах физлиц: партнёрский блок в карточке."""
     return partner_block('Продаёте недвижимость, автомобили или финансовые продукты?',
                          'Предлагайте клиентам сервисы МСГ вместе со своим продуктом и получайте комиссию.',
                          [(I('payments'), 'Комиссия за проданные сервисы', 'Условия обсуждаем индивидуально.'),
@@ -389,9 +387,9 @@ def partners_std(alt=False, button=True, bare=False):
     """«Логотипы» с кнопкой «Стать партнёром» (на самой странице «Стать партнёром по продажам» — button=False;
     bare=True — без заголовка, подзаголовка и кнопки, только лента: главная, решение пользователя 2026-12-05)."""
     if bare:
-        return partners_slider(None, None, ['партнёр %d' % i for i in range(1, 9)], id='partners', alt=alt)
+        return partners_slider(None, None, LOGOS, id='partners', alt=alt)
     return partners_slider('Наши партнёры', 'Банки, застройщики, риелторы и автодилеры добавляют сервисы МСГ к своим продуктам',
-                           ['партнёр %d' % i for i in range(1, 9)], id='partners', alt=alt,
+                           LOGOS, id='partners', alt=alt,
                            button=btn('Стать партнёром', L('sales')) if button else None)
 
 

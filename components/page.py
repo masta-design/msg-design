@@ -14,6 +14,7 @@ import re
 from html.parser import HTMLParser
 
 import blocks as B
+import themes
 from blocks import I, L, M, ann, btn, head, hero, ph, sec
 from common import crumbs, search_box, BRAND_MAX
 from lib_settings import F, FL, FT
@@ -181,31 +182,23 @@ def row(*items):
 
 # ------------------------------------------------------------------ 1. Основы
 def g_base():
-    sw = lambda var, note='': '<div class="cmp-sw"><span style="background:var(%s)"></span><code>%s</code>%s</div>' % (
-        var, var, '<small class="caption">%s</small>' % note if note else '')
-    sw_text = lambda var, note: '<div class="cmp-sw"><span class="cmp-sw-t" style="color:var(%s)">Аа</span><code>%s</code><small class="caption">%s</small></div>' % (var, var, note)
-    sw_inv = lambda var, note: '<div class="cmp-sw"><span class="cmp-sw-t cmp-dark" style="color:var(%s)">Аа</span><code>%s</code><small class="caption">%s</small></div>' % (var, var, note)
-    text_vars = ['--text-primary', '--text-secondary', '--text-link', '--text-link-hover', '--text-inverse-primary', '--text-inverse-secondary', '--text-inverse-link',
-                 '--text-error', '--text-success']
-    base_vars = ['--ink', '--ink-2', '--accent', '--accent-hover', '--accent-soft', '--bg', '--bg-alt', '--line', '--border-strong', '--ph', '--ph-line']
-    colors = ('<div class="cmp-sws">%s</div>' % ''.join([
-        sw_text('--text-primary', 'основной текст, #111'), sw_text('--text-secondary', 'второстепенный, #555'), sw_text('--text-link', 'ссылки, #2457F5'),
-        sw_inv('--text-inverse-primary', 'на тёмном фоне'), sw_inv('--text-inverse-secondary', 'на тёмном, второстепенный'), sw_inv('--text-inverse-link', 'ссылка на тёмном'),
-        sw_text('--text-error', 'ошибка поля'), sw_text('--text-success', 'успех')]) +
-        '<div class="cmp-sws">%s</div>' % ''.join([
-            sw('--accent', 'кнопки, ссылки, активное'), sw('--accent-hover', 'наведение'), sw('--accent-soft', 'подложка наведения'),
-            sw('--bg', 'фон, белый'), sw('--bg-alt', 'серый фон секции и подложки'), sw('--line', 'линии и рамки'),
-            sw('--border-strong', 'рамка заметная'), sw('--ph', 'заглушка изображения')]))
+    # палитра и темы — из shared/themes.py: ряд меняется вместе со схемой
+    pal = lambda names: '<div class="cmp-sws">%s</div>' % ''.join(
+        '<div class="cmp-sw"><span style="background:var(--c-%s)"></span><code>--c-%s</code><small class="caption">%s</small></div>' % (n, n, names[n]) for n in names)
+    theme = lambda key, name: ('<div class="cmp-th" data-theme="%s"><p class="h4">Фон %s</p><p>Основной текст</p><p class="muted">Второстепенный текст</p>'
+                               '<p><a href="#">Ссылка</a> %s</p><div class="btns">%s%s</div><p class="cmp-th-c">Карточка</p>'
+                               '<div class="cmp-th-p"><span data-theme="accent">accent</span><span data-theme="panel">panel</span></div></div>'
+                               % (key, name, I('star', 'fill'), btn('Главная', sm=True), btn('Вторая', '#', 'secondary', sm=True)))
+    colors = ('<div class="cmp-ths">%s</div>' % ''.join(theme(k, n) for k, n, _ in themes.NAMES)) + pal(themes.BRAND) + pal(themes.TINTS)
     sizes = ''.join('<div class="cmp-type"><code>%s</code><p style="font-size:var(%s);line-height:var(%s)">%s</p></div>' % (v, v, lh, t) for v, lh, t in [
         ('--fs-s', '--lh-s', '14px — подписи, сноски, мелкий текст'), ('--fs-m', '--lh', '16px — основной текст'),
-        ('--fs-l', '--lh-l', '18px, на телефоне 16px — лид, подзаголовки, списки')])
+        ('--fs-l', '--lh-l', '20px, на телефоне 16px — лид, подзаголовки, списки')])
     sizes += ''.join('<div class="cmp-type"><code>%s</code><p style="font-weight:var(%s)">%s</p></div>' % (v, v, t) for v, t in [
         ('--fw-regular', '400 — обычный текст'), ('--fw-medium', '500 — пункты меню, чипы'), ('--fw-bold', '700 — заголовки, кнопки, цена')])
     heads = ''.join('<div class="cmp-type"><code>%s, %s</code><%s>Заголовок %s</%s></div>' % (t, v, t, t, t) for t, v in [
         ('h1', '--h1-fluid 32→61'), ('h2', '--h2-fluid 24→35'), ('h3', '--h3-fluid 21→26'), ('h4', '--h4-fluid 18→20')])
-    num_list = [('--num-step', '01', 'номер шага, 40→64'), ('--num-stat', '500 000+', 'цифры компании, 32→48'), ('--num-price', '0 000 ₽', 'цена в hero, телефон колл-центра, 28→40'),
-                ('--num-gain', '0 000 ₽', 'выгода, 26→36'), ('--num-csi', '4,9', 'оценка, 24→32'), ('--num-phone', TEL, 'телефон в карточках, цена тарифа, 22→28'),
-                ('--num-sum', '0 000 ₽', 'суммы в расчётах, 20→24')]
+    num_list = [('--num-step', '01', 'номер шага, цифры компании, 40→64'), ('--num-price', '0 000 ₽', 'цена в hero, выгода, телефон в футере, 28→40'),
+                ('--num-score', '4,9', 'оценка в отзывах, 112→240')]
     nums = ''.join('<div class="cmp-type"><code>%s</code><span class="cmp-num" style="font-size:var(%s)">%s</span><small class="caption">%s</small></div>' % (v, v, n, d)
                    for v, n, d in num_list)
     classes = ''.join('<div class="cmp-type"><code>%s</code>%s</div>' % (c, h) for c, h in [
@@ -216,18 +209,22 @@ def g_base():
     sp = ''.join('<div class="cmp-sp"><code>--sp-%d</code><span style="width:var(--sp-%d)"></span><small class="caption">%d px, на 768px и уже — %d px</small></div>'
                  % (n, n, n, n // 2 + 4) for n in sp_n)
     sp += ''.join('<div class="cmp-sp"><code>%s</code><span style="width:var(%s)"></span><small class="caption">%s</small></div>' % (v, v, d) for v, d in [
-        ('--sec-py', 'отступ секции сверху и снизу, = --sp-96'), ('--same-gap', 'между секциями с одним фоном, = --sp-128'), ('--hero-gap', 'от hero до белой секции, = --sp-96')])
+        ('--sec-py', 'отступ секции сверху и снизу, = --sp-96'), ('--same-gap', 'между секциями с одним фоном, = --sp-128'), ('--hero-gap', 'от hero до секции того же фона, = --sp-96')])
     return [
-        R('Цвета', 'Текст — 3 цвета и те же 3 на тёмном фоне, плюс цвета валидации. Ниже — акцент, фоны, линии. Синий только у кнопок, ссылок и активных состояний',
-          colors, 'c-colors', cls='Только переменные, цвета числом в стилях не писать', code=css_vars(*(text_vars + base_vars))),
+        R('Цвета', 'Пять фонов секции: белый, серый, бирюзовый, синий, тёмно-синий. Цвет элемента берётся по роли, а роль меняет значение вместе с фоном. '
+          'Ниже — палитра: цвета брендбука и их оттенки',
+          colors, 'c-colors', cls='Фон секции: без атрибута — серый, ' + code('.alt') + ' — белый, ' + code('data-theme="aqua"', 'data-theme="blue"', 'data-theme="night"')
+          + '. Плашка внутри секции: ' + code('data-theme="accent"', 'data-theme="panel"') + ' — цвет подбирается под фон. В стилях компонентов — только роли, не числа и не ' + code('--c-*'),
+          code='\n'.join('--%s: %s' % (r, v[0]) for r, v in themes.ROLES.items())),
         R('Текст: размер и толщина', '3 размера и 3 толщины на весь сайт, новых не добавлять. На телефоне текст не крупнее 16px. Высота строки — «размер + добавка», плотность всей типографики меняется добавками',
           sizes, 'c-sizes', cls=code('--fs-s', '--fs-m', '--fs-l', '--lh-s', '--lh', '--lh-l', '--fw-*'),
           code=css_vars('--fs-s', '--fs-m', '--fs-l', '--leading', '--leading-s', '--leading-h', '--leading-narrow', '--lh', '--lh-s', '--lh-h', '--lh-l',
                         '--fw-regular', '--fw-medium', '--fw-bold')),
-        R('Заголовки', 'Размер плавно меняется от 360 до 1680px, без ступенек. В колонках сеток (карточки, шаги) — от ширины колонки, но не крупнее обычного',
+        R('Заголовки', 'Размер плавно меняется от 360 до 1680px, без ступенек. В колонках сеток (карточки, шаги) — от ширины колонки, но не крупнее обычного. '
+          'h1, h2 и заголовки внутри текста статьи — Tektur, заголовки карточек и шагов — Montserrat: решает роль, а не размер',
           heads, 'c-heads', cls=code('h1–h4', '.h1–.h4') + ' (вид заголовка без смены уровня); в колонках ' + code('--h3-col', '--h4-col'),
           code=css_vars('--h1-fluid', '--h2-fluid', '--h3-fluid', '--h4-fluid', '--h3-col', '--h4-col')),
-        R('Крупные цифры', 'Цены, телефоны, номера шагов, цифры компании. Размер только из этих переменных, высота строки ' + code('--lh-h'),
+        R('Крупные цифры', 'Цены, телефоны, номера шагов, цифры компании. Шрифт Tektur (' + code('--font-head') + '), размер только из этих переменных, высота строки ' + code('--lh-h'),
           nums, 'c-nums', code=css_vars(*[v for v, _, _ in num_list])),
         R('Классы текста', 'Надзаголовок, лид, второстепенный текст, подпись, мелкий текст, сноска под секцией', classes, 'c-text',
           cls=code('.kicker', '.lead', '.muted', '.caption', '.small', '.note-foot'), code=False),
@@ -293,7 +290,7 @@ def g_forms():
              + ' (связан через ' + code('aria-describedby') + '), фокус — на первое; ошибка снимается, как только поле заполнено'),
         # gen: agree()
         R('Галочка согласия', 'Единственный чекбокс на сайте: согласие на обработку персональных данных, без звёздочки. Обе ссылки открываются в новой вкладке, чтобы не потерять заполненную форму',
-          '<div class="cmp-narrow">%s</div>' % B.agree(), 'c-agree', cls=code('.agree'), states='не отмечена — форма не отправляется, фокус переходит на галочку'),
+          '<div class="cmp-narrow">%s</div>' % B.agree(), 'c-agree', cls=code('.agree'), states='пустая — белая с обводкой на любом фоне формы, отмеченная залита; не отмечена — форма не отправляется, фокус переходит на галочку'),
         # gen: seg(label, name, options, cls)
         R('Переключатель', 'Выбор одного из 2–3 вариантов: способ ответа, «Продавать или выполнять услуги». Это радиокнопки в виде сегментов',
           '<div class="cmp-form">%s%s</div>' % (B.seg('Три варианта', 'sg1', [('a', 'Первый'), ('b', 'Второй'), ('c', 'Третий')]),
@@ -323,7 +320,7 @@ def g_icons():
     files = ''.join(cell(i, t) for t, i in B.FILE_ICONS.items() if t != 'DOC') + cell('draft', 'другой тип')
     return [
         # gen: I('имя', mod)
-        R('Иконка', 'Google Material Symbols, стиль Sharp. Размер 1.2em от текста рядом, цвет — цвет этого текста. К жирному тексту — толще, звёзды и play — залитые',
+        R('Иконка', 'Google Material Symbols, стиль Sharp. Размер 1.2em от текста рядом, цвет — цвет этого текста. К жирному тексту — толще; звёзды, play и значки карточек — залитые',
           row(V('тонкая, по умолчанию', '<span class="cmp-big">%s %s %s</span>' % (I('home'), I('star'), I('check'))),
               V('толще — к жирному тексту', '<span class="cmp-big">%s %s %s</span>' % (I('home', 'b'), I('star', 'b'), I('check', 'b'))),
               V('залитая — звёзды, play', '<span class="cmp-big">%s %s</span>' % (I('star', 'fill'), I('play_arrow', 'fill')))) +
@@ -387,10 +384,10 @@ def g_cards():
         R('Карточка', 'Белая с рамкой: форма заявки, «Две карточки»', '<div class="card cmp-narrow"><h4>Заголовок карточки</h4><p class="muted">%s</p></div>' % FT, 'c-card',
           cls=code('.card')),
         # gen: img_card(c)
-        R('Карточка с фото', 'Сервисы, акции, новости. Всегда вертикальная, фото 3:2. Плашка на фото — только дата; цена с периодом через слэш; описание, ссылки-капсулы или кнопка. Без ссылок-капсул карточка целиком — ссылка',
+        R('Карточка с фото', 'Сервисы, акции, новости. Всегда вертикальная, фото 3:2. Дата — последней строкой, под заголовком или описанием; цена с периодом через слэш; описание, ссылки-капсулы или кнопка. Без ссылок-капсул карточка целиком — ссылка',
           '<div class="grid g3">%s%s%s</div>' % (sv(date='1 декабря 2026', desc=FT, href='#'), sv(price='0 000 ₽ / на 1 год', desc=FT, button=btn('Действие', sm=True)),
                                                 sv(desc=FT, href='#', links=[('Первая ссылка', '#'), ('Вторая', '#', '0 000 ₽')])), 'c-svc',
-          cls=code('.svc', '.svc-media', '.svc-tag', '.svc-body', '.price', '.svc-links', '.svc-foot'), states='наведение у карточки-ссылки'),
+          cls=code('.svc', '.svc-media', '.svc-body', '.price', '.svc-date', '.svc-links', '.svc-foot'), states='наведение у карточки-ссылки'),
         # gen: icon_card(it, go=True)
         R('Карточка со значком', 'Секция «Карточки с иконкой»: значок, заголовок, текст или список. Карточка-ссылка — со стрелкой в углу',
           '<div class="grid g3 ic-grid">%s</div>' % ''.join(B.icon_card(it, go=True) for it in ics), 'c-inc', cls=code('.card.inc', '.ico', '.ic-go'),
@@ -420,7 +417,7 @@ def g_content():
           'Секция целиком — в Библиотеке секций; сам список ставится и в текст статьи',
           '<section class="cmp-sec"><div class="acc-box">%s%s</div></section>' % (ctl, acc), 'c-acc',
           cls=code('.acc-box', '.acc-all', '.acc', '.acc-grp-h', 'details.acc-card', '.acc-sum', '.acc-body'),
-          states='при загрузке открыт первый пункт; «Раскрыть все» или «Закрыть все» неактивна, когда делать нечего',
+          states='при загрузке открыт первый пункт; открытый — тот же фон и цвет текста, вместо плюса минус на синей планке, строка вопроса не сдвигается; «Раскрыть все» или «Закрыть все» неактивна, когда делать нечего',
           js='кнопки раскрывают и закрывают все пункты; после «Закрыть все» страница возвращается к началу секции'),
         # gen: note_block(text, variant, link)
         R('Примечание', 'Важная оговорка в тексте: обычное на подложке, предупреждение в рамке; в конце может быть ссылка',

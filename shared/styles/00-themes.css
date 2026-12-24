@@ -1,0 +1,46 @@
+/* Создано сборкой из shared/themes.py — не править руками: палитра, роли и темы меняются там. */
+/* Палитра: первая строка — цвета брендбука, вторая — их оттенки. В стилях компонентов брать роли (ниже), а не палитру. */
+:root{--c-white:#FFFFFF; --c-grey:#EDEDED; --c-grey-2:#C9C9C9; --c-aqua:#3FFFF3; --c-blue:#3900DB; --c-navy:#0C1C3F;
+  --c-grey-3:#DBDBDB; --c-aqua-light:#A6FFFA; --c-blue-deep:#2D07B7; --c-navy-2:#1F2E4E; --c-navy-3:#16294F; --c-navy-4:#1C3068; --c-slate:#4A5678; --c-slate-2:#5A6688; --c-slate-dark:#2C4163; --c-steel:#7A85A0; --c-steel-2:#6F7FA8; --c-mist:#B4BFDA; --c-red:#C8102E; --c-red-dark:#A30A24; --c-red-light:#FFB8C4; --c-green:#0B7A4B; --c-green-dark:#075C38; --c-green-light:#7DF5C0;}
+/* Роли: surface — фон секции; card — карточка на фоне; text — текст и заголовки; text-2 — второстепенный текст; link — ссылка, иконка, крупная цифра; action — главная кнопка; action-hover — главная кнопка: наведение; on-action — текст на главной кнопке; action-2 — вторая кнопка; action-2-in — вторая кнопка внутри карточки; action-2-hover — вторая кнопка: наведение; on-action-2 — текст на второй кнопке; input — поле формы на фоне секции; input-hint — подсказка в поле формы; control — рамка поля, пустая часть шкалы; line — разделитель; focus — рамка фокуса; error — ошибка; success — успех; pattern — паттерн и крупная М; pattern-card — паттерн на цветной карточке; ph — место под фото; ph-line — рисунок на месте под фото; cover — место под фото первого экрана; cover-line — рисунок на нём; mono — фильтр одноцветного логотипа; scheme — вид системных частей поля. */
+/* белый */
+.sec.alt:not([data-theme]),
+[data-theme=white],
+.form-card,
+.hd-bar,
+.hx-drop,
+.hx-cont,
+.hx-mnav,
+.hx-s-in,
+.search-drop,
+.modal-box,
+.cookie,
+:is(.hx:not(.is-stuck),.crumbs):has(~ main > .hero[data-theme=white]:first-child),
+.sec:not(.alt,[data-theme]) > .wrap [data-theme=light]:not(.cmp-th){
+  --surface:var(--c-white); --card:var(--c-grey); --text:var(--c-navy); --text-2:var(--c-slate); --link:var(--c-blue); --action:var(--c-blue); --action-hover:var(--c-blue-deep); --on-action:var(--c-white); --action-2:var(--c-grey); --action-2-in:var(--c-white); --action-2-hover:var(--c-grey-3); --on-action-2:var(--c-blue); --input:var(--c-grey); --input-hint:var(--c-slate); --control:var(--c-steel); --line:color-mix(in srgb,var(--c-navy) 14%,transparent); --focus:var(--c-blue); --error:var(--c-red); --success:var(--c-green); --pattern:var(--c-blue); --pattern-card:var(--c-blue); --ph:var(--c-grey-2); --ph-line:var(--c-grey-3); --cover:var(--c-navy); --cover-line:var(--c-navy-4); --mono:none; --scheme:light;}
+/* серый */
+:root,
+[data-theme=light],
+:is(.hx:not(.is-stuck),.crumbs):has(~ main > .hero[data-theme=light]:first-child),
+.sec.alt:not([data-theme]) > .wrap [data-theme=white]:not(.cmp-th){
+  --surface:var(--c-grey); --card:var(--c-white); --text:var(--c-navy); --text-2:var(--c-slate); --link:var(--c-blue); --action:var(--c-blue); --action-hover:var(--c-blue-deep); --on-action:var(--c-white); --action-2:var(--c-white); --action-2-in:var(--c-grey); --action-2-hover:var(--c-grey-3); --on-action-2:var(--c-blue); --input:var(--c-white); --input-hint:var(--c-slate); --control:var(--c-steel); --line:color-mix(in srgb,var(--c-navy) 14%,transparent); --focus:var(--c-blue); --error:var(--c-red); --success:var(--c-green); --pattern:var(--c-blue); --pattern-card:var(--c-blue); --ph:var(--c-grey-2); --ph-line:var(--c-grey-3); --cover:var(--c-navy); --cover-line:var(--c-navy-4); --mono:none; --scheme:light;}
+/* бирюзовый */
+[data-theme=aqua],
+:is(.hx:not(.is-stuck),.crumbs):has(~ main > .hero[data-theme=aqua]:first-child),
+:is(.sec,.cmp-th)[data-theme=blue] [data-theme=accent],
+:is(.sec,.cmp-th)[data-theme=blue] [data-theme=blue]:not(.cmp-th),
+.sec[data-theme=night] [data-theme=night]:not(.cmp-th){
+  --surface:var(--c-aqua); --card:var(--c-white); --text:var(--c-navy); --text-2:var(--c-slate-dark); --link:var(--c-blue); --action:var(--c-blue); --action-hover:var(--c-blue-deep); --on-action:var(--c-white); --action-2:var(--c-white); --action-2-in:var(--c-grey); --action-2-hover:var(--c-grey-3); --on-action-2:var(--c-navy); --input:var(--c-white); --input-hint:var(--c-slate-dark); --control:var(--c-slate-dark); --line:color-mix(in srgb,var(--c-navy) 20%,transparent); --focus:var(--c-navy); --error:var(--c-red-dark); --success:var(--c-green-dark); --pattern:var(--c-blue); --pattern-card:var(--c-blue); --ph:var(--c-navy); --ph-line:var(--c-navy-4); --cover:var(--c-navy); --cover-line:var(--c-navy-4); --mono:none; --scheme:light;}
+/* синий */
+[data-theme=blue],
+:is(.hx:not(.is-stuck),.crumbs):has(~ main > .hero[data-theme=blue]:first-child),
+[data-theme=accent],
+[data-theme=panel],
+.sec[data-theme=aqua] [data-theme=aqua]:not(.cmp-th){
+  --surface:var(--c-blue); --card:var(--c-blue-deep); --text:var(--c-white); --text-2:var(--c-grey); --link:var(--c-aqua); --action:var(--c-aqua); --action-hover:var(--c-aqua-light); --on-action:var(--c-navy); --action-2:var(--c-white); --action-2-in:var(--c-white); --action-2-hover:var(--c-grey-3); --on-action-2:var(--c-blue); --input:var(--c-blue-deep); --input-hint:var(--c-grey-2); --control:var(--c-grey-2); --line:color-mix(in srgb,var(--c-white) 24%,transparent); --focus:var(--c-aqua); --error:var(--c-red-light); --success:var(--c-green-light); --pattern:var(--c-blue-deep); --pattern-card:var(--c-white); --ph:var(--c-blue-deep); --ph-line:var(--c-aqua); --cover:var(--c-navy); --cover-line:var(--c-navy-4); --mono:brightness(0) invert(1); --scheme:dark;}
+/* тёмно-синий */
+[data-theme=night],
+[data-theme=deep],
+:is(.hx:not(.is-stuck),.crumbs):has(~ main > .hero[data-theme=night]:first-child),
+:is(.sec,.cmp-th)[data-theme=blue] [data-theme=panel]{
+  --surface:var(--c-navy); --card:var(--c-navy-2); --text:var(--c-white); --text-2:var(--c-mist); --link:var(--c-aqua); --action:var(--c-aqua); --action-hover:var(--c-aqua-light); --on-action:var(--c-navy); --action-2:var(--c-white); --action-2-in:var(--c-white); --action-2-hover:var(--c-grey-2); --on-action-2:var(--c-navy); --input:var(--c-navy-2); --input-hint:var(--c-grey-2); --control:var(--c-steel-2); --line:color-mix(in srgb,var(--c-white) 18%,transparent); --focus:var(--c-aqua); --error:var(--c-red-light); --success:var(--c-green-light); --pattern:var(--c-blue); --pattern-card:var(--c-aqua); --ph:var(--c-navy-3); --ph-line:var(--c-blue); --cover:var(--c-navy-3); --cover-line:var(--c-blue); --mono:brightness(0) invert(1); --scheme:dark;}

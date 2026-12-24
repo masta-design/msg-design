@@ -4,6 +4,9 @@
    список городов, вкладки, копирование, слайдеры, библиотека секций (только для команды), калькулятор выплаты,
    шапка, пагинация, содержание статьи. */
 
+/* плавная прокрутка; при «уменьшении движения» — сразу на место */
+function scrollMode() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; }
+
 /* ---------- Якоря внутри страницы и подсветка подменю ---------- */
 (function () {
   'use strict';
@@ -18,7 +21,7 @@
     var hdr = document.querySelector('.hx'), sn = document.querySelector('.subnav'), top = el.getBoundingClientRect().top;
     // шапка прячется при прокрутке вниз и появляется при прокрутке вверх: место под неё нужно только по пути вверх
     var y = top + window.pageYOffset - (hdr && top < 0 ? hdr.offsetHeight : 0) - (sn ? sn.offsetHeight : 0) - 8;
-    window.scrollTo({ top: y, behavior: 'smooth' });
+    window.scrollTo({ top: y, behavior: scrollMode() });
   });
 
   var links = document.querySelectorAll('.subnav a.sn');
@@ -105,7 +108,7 @@
     if (on) ids.push(id);
     if (ids.length) inp.setAttribute('aria-describedby', ids.join(' ')); else inp.removeAttribute('aria-describedby');
   }
-  function setErr(inp, bad) {
+  function setErr(inp, bad, text) {
     if (bad) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
     var field = inp.closest('.field');
     if (!field) return;
@@ -115,13 +118,41 @@
       msg = document.createElement('p');
       msg.className = 'err-msg';
       msg.id = id;
-      msg.textContent = 'Заполните поле';
       inp.insertAdjacentElement('afterend', msg);
     }
+    if (bad) msg.textContent = text || 'Заполните поле';
     if (!bad && msg) msg.remove();
     describe(inp, id, bad);
   }
   function isEmpty(inp) { return inp.type === 'checkbox' ? !inp.checked : !inp.value.trim(); }
+  function digits(s) { return s.replace(/\D/g, ''); }
+  /* телефон не дописан: у российского 11 цифр, у иностранного (с «+» и другим кодом) — не меньше 9 */
+  function isShortTel(inp) { return inp.type === 'tel' && !isEmpty(inp) && digits(inp.value).length < (/^\+?7/.test(inp.value.trim()) ? 11 : 9); }
+  function isBad(inp) { return isEmpty(inp) || isShortTel(inp); }
+
+  /* Телефон сам складывается в «+7 804 700-02-24»: можно начать с 8, 7, +7 или сразу с кода и вставить номер в любом виде.
+     Номер с «+» и другим кодом страны остаётся как ввели. Курсор держится у той же цифры */
+  function telFormat(raw) {
+    var s = raw.trim(), d = digits(s);
+    if (!d || (s.charAt(0) === '+' && d.charAt(0) !== '7')) return raw;
+    if (s.charAt(0) === '+' ? true : /^[78]/.test(d) && d.length !== 10) d = d.slice(1);
+    if (d.length === 11 && /^[78]/.test(d)) d = d.slice(1); // полный номер вставили после «+7»
+    if (d.charAt(0) === '0') d = '8' + d; // кодов на 0 нет: набрали «804…» без семёрки, первая 8 — часть кода
+    d = d.slice(0, 10);
+    return '+7 ' + d.slice(0, 3) + (d.length > 3 ? ' ' + d.slice(3, 6) : '') + (d.length > 6 ? '-' + d.slice(6, 8) : '') + (d.length > 8 ? '-' + d.slice(8) : '');
+  }
+  document.addEventListener('input', function (e) {
+    var inp = e.target;
+    if (inp.type !== 'tel') return;
+    var raw = inp.value, end = inp.selectionStart === raw.length, out = telFormat(raw);
+    if (/^delete/.test(e.inputType || '') && digits(out).length < 2) out = ''; // стёрли всё до кода страны
+    if (out === raw) return;
+    var after = digits(raw.slice(inp.selectionStart)).length; // сколько цифр правее курсора
+    inp.value = out;
+    var pos = out.length;
+    if (!end) for (; pos > 0 && after > 0; pos--) if (/\d/.test(out.charAt(pos - 1))) after--;
+    inp.setSelectionRange(pos, pos);
+  });
   function clearErrors(root) {
     root.querySelectorAll('[aria-invalid="true"]').forEach(function (x) { setErr(x, false); });
   }
@@ -133,8 +164,8 @@
     var first = null;
     f.querySelectorAll('[required]').forEach(function (inp) {
       if (!inp.offsetParent) return; // поле скрыто (другая вкладка окна, другой способ ответа)
-      var bad = isEmpty(inp);
-      setErr(inp, bad);
+      var bad = isBad(inp);
+      setErr(inp, bad, isEmpty(inp) ? '' : 'Введите номер полностью');
       if (bad && !first) first = inp;
     });
     if (first) { first.focus(); return; }
@@ -142,7 +173,7 @@
   });
   function recheck(e) {
     var inp = e.target;
-    if (inp.getAttribute && inp.getAttribute('aria-invalid') === 'true' && !isEmpty(inp)) setErr(inp, false);
+    if (inp.getAttribute && inp.getAttribute('aria-invalid') === 'true' && !isBad(inp)) setErr(inp, false);
   }
   document.addEventListener('input', recheck);
   document.addEventListener('change', recheck);
@@ -456,9 +487,8 @@
     geoShow(sec, name, true);
     var go = sec.querySelector('.geo-res .btn');
     if (go) go.focus({ preventScroll: true });
-    // карточка города выше списка: если она не видна, прокручиваем к заголовку секции
-    var head = sec.querySelector('.sec-head');
-    if (head.getBoundingClientRect().top < parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) head.scrollIntoView({ behavior: 'smooth' });
+    // карточка города над списком: если она не видна целиком, прокручиваем ровно до неё
+    sec.querySelector('.geo-res').scrollIntoView({ block: 'nearest', behavior: scrollMode() });
   });
 })();
 
@@ -481,7 +511,7 @@
     // вкладки тарифов на телефоне: выбранная прокручивается в середину ленты; страница остаётся на месте
     if (b.closest('.tf-tabs')) {
       var bar = b.parentNode;
-      bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+      bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: scrollMode() });
     }
   });
   function openPageTab() {
@@ -520,6 +550,162 @@
   });
 })();
 
+/* ---------- Телефон: на компьютере нажатие на номер копирует его и показывает «Номер скопирован»; на телефоне — обычный звонок ---------- */
+(function () {
+  'use strict';
+  var mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var tip = null, timer;
+  function hide() { if (tip) tip.classList.remove('is-on'); }
+  function show(a) {
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'tel-tip';
+      tip.setAttribute('role', 'status');
+      document.body.appendChild(tip);
+    }
+    // цвета — обратные теме, в которой стоит номер: на белом тёмная плашка, на синем и тёмном белая
+    var css = getComputedStyle(a.parentElement), r = a.getBoundingClientRect();
+    tip.style.background = css.getPropertyValue('--text');
+    tip.style.color = css.getPropertyValue('--surface');
+    tip.textContent = 'Номер скопирован';
+    var top = r.top - tip.offsetHeight - 6;
+    if (top < 8) top = r.bottom + 6;
+    tip.style.top = top + 'px';
+    tip.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - tip.offsetWidth - 8)) + 'px';
+    tip.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(hide, 2000);
+  }
+  document.addEventListener('mouseover', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+    if (a && mouse.matches && navigator.clipboard && !a.title) a.title = 'Скопировать номер';
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="tel:"]');
+    if (!a || !mouse.matches || !navigator.clipboard) return;
+    e.preventDefault();
+    var num = /\d{2}/.test(a.textContent) ? a.textContent.trim().replace(/\s+/g, ' ') : a.getAttribute('href').slice(4);
+    navigator.clipboard.writeText(num).then(function () { show(a); }, function () { location.href = a.href; }); // не вышло скопировать — звонок
+  });
+  window.addEventListener('scroll', hide, { passive: true });
+})();
+
+/* ---------- Раскрытие [data-reveal]: при первом показе шаги и карточки открываются по порядку (03-sections.css, 09-brand.css). Прячем только то, что ниже экрана ---------- */
+(function () {
+  'use strict';
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('[data-reveal]').forEach(function (box) {
+    if (box.getBoundingClientRect().top < window.innerHeight) return;
+    var items = Array.prototype.slice.call(box.children);
+    function show(x, i) {
+      if (!x.classList.contains('is-wait')) return;
+      io.unobserve(x);
+      x.style.setProperty('--d', (i * 0.06).toFixed(2) + 's');
+      x.classList.remove('is-wait');
+      setTimeout(function () { x.classList.remove('is-rv'); x.style.removeProperty('--d'); }, i * 60 + 800);
+    }
+    var io = new IntersectionObserver(function (entries) {
+      // показались вместе (ряд) — по очереди через 0,06 с; по одному (столбик на телефоне) — сразу; ряд с прокруткой вбок — весь целиком
+      var seen = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+      if (seen.length && box.scrollWidth > box.clientWidth + 1) seen = items;
+      seen.forEach(show);
+    }, { rootMargin: '0px 0px -15% 0px' });
+    items.forEach(function (x) { x.classList.add('is-rv', 'is-wait'); io.observe(x); });
+  });
+})();
+
+/* ---------- Счётчики в «Цифрах»: крупные числа (от 1 000) добегают от 90% до своего значения. «24/7», индексы и прочие короткие числа не анимируются: промежуточное значение было бы неверным фактом. Число знаков не меняется, поэтому строка не прыгает ---------- */
+(function () {
+  'use strict';
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var NUM = /\d+(?:[ \u00a0\u202f]\d{3})*(?:,\d+)?/g, TIME = 1400;
+  document.querySelectorAll('.stat b').forEach(function (b, k) {
+    var full = b.textContent, nums = [];
+    full.replace(NUM, function (t) {
+      var dec = (t.split(',')[1] || '').length, end = parseFloat(t.replace(/[^\d,]/g, '').replace(',', '.'));
+      var low = Math.pow(10, String(Math.floor(end)).length - 1);
+      nums.push({ end: end, dec: dec, gap: (t.match(/[ \u00a0\u202f]/) || [''])[0], from: Math.max(low, end * 0.9) });
+      return t;
+    });
+    if (!nums.length || nums.some(function (n) { return n.end < 1000; })) return;
+    function draw(p) {
+      var i = 0;
+      b.textContent = p >= 1 ? full : full.replace(NUM, function () {
+        var n = nums[i++], v = (n.from + (n.end - n.from) * p).toFixed(n.dec).split('.');
+        return v[0].replace(/\B(?=(\d{3})+$)/g, n.gap) + (v[1] ? ',' + v[1] : '');
+      });
+    }
+    var state = 0;
+    var io = new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      if (!e.isIntersecting) return;
+      if (!state) { state = 1; draw(0); }
+      if (e.intersectionRatio < 0.5) return;
+      io.disconnect();
+      var t0 = performance.now() + k % 4 * 100;
+      requestAnimationFrame(function frame(now) {
+        var p = Math.min(1, Math.max(0, (now - t0) / TIME));
+        draw(p === 1 ? 1 : 1 - Math.pow(1 - p, 3));
+        if (p < 1) requestAnimationFrame(frame);
+      });
+    }, { threshold: [0, 0.5] });
+    io.observe(b);
+  });
+})();
+
+/* ---------- Паттерны в движении. Слой <i> сдвигается на долю шага --p; за целый шаг рисунок совпадает сам с собой, поэтому стыка нет ---------- */
+(function () {
+  'use strict';
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  // step(dt) двигает на кадр и возвращает положение в шагах; null — остановиться в покое
+  function loop(layer, step) {
+    var id = 0, last = 0;
+    function frame(now) {
+      var p = calm.matches ? null : step(Math.min((now - last) / 1000, 0.05));
+      last = now;
+      if (p === null) { id = 0; layer.style.removeProperty('--p'); layer.classList.remove('is-on'); return; }
+      layer.style.setProperty('--p', (p - Math.floor(p)).toFixed(5));
+      id = requestAnimationFrame(frame);
+    }
+    return {
+      start: function () { if (id || calm.matches) return; layer.classList.add('is-on'); last = performance.now(); id = requestAnimationFrame(frame); },
+      stop: function () { cancelAnimationFrame(id); id = 0; layer.classList.remove('is-on'); }
+    };
+  }
+
+  // карточки направлений: под курсором рисунок разгоняется и идёт ровно, без курсора докатывается до ближайшего целого шага, то есть до рисунка в покое
+  document.querySelectorAll('.svc-media > .pat > i').forEach(function (layer) {
+    var card = layer.closest('.svc'), top = parseFloat(getComputedStyle(layer).getPropertyValue('--v')) || 0.4;
+    var p = 0, v = 0, goal = 0, on = false, W = 4.5;
+    var run = loop(layer, function (dt) {
+      if (on) v += (top - v) * (1 - Math.exp(-dt / 0.2));
+      else {
+        v += (-W * W * (p - goal) - 2 * W * v) * dt;
+        if (Math.abs(p - goal) < 0.0015 && Math.abs(v) < 0.02) { p = v = 0; return null; }
+      }
+      return (p += v * dt);
+    });
+    card.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse' || !mouse.matches) return; on = true; run.start(); });
+    card.addEventListener('pointerleave', function () { if (!on) return; on = false; goal = Math.round(p + v * 0.35); });
+  });
+})();
+
+/* ---------- Промпты на месте изображений (служебное): кнопка прячет и показывает все сразу; ?prompts=0 — страница сразу без них ---------- */
+(function () {
+  'use strict';
+  var b = document.querySelector('[data-prompts]');
+  if (!b) return;
+  function set(on) {
+    document.documentElement.classList.toggle('no-prompts', !on);
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'Скрыть промпты' : 'Показать промпты';
+  }
+  b.addEventListener('click', function () { set(document.documentElement.classList.contains('no-prompts')); });
+  if (/[?&]prompts=0/.test(location.search)) set(false);
+})();
+
 /* ---------- Слайдеры ---------- */
 (function () {
   'use strict';
@@ -533,7 +719,7 @@
     function idx() { var w = items[0] ? items[0].getBoundingClientRect().width + 24 : 1; return Math.round(track.scrollLeft / w); }
     function go(i) {
       var w = items[0].getBoundingClientRect().width + 24;
-      track.scrollTo({ left: Math.max(0, Math.min(i, pagesCount() - 1)) * w, behavior: 'smooth' });
+      track.scrollTo({ left: Math.max(0, Math.min(i, pagesCount() - 1)) * w, behavior: scrollMode() });
     }
     function build() {
       if (!dotsBox) return;
@@ -559,8 +745,53 @@
     s._build = build;
     build();
   }
+  /* Перетаскивание мышью (отзывы): карточки идут за курсором, после отпускания встают на место; быстрый рывок листает на одну.
+     На сенсорном экране лента прокручивается сама, стрелки работают как раньше */
+  function initDrag(s) {
+    var track = s.querySelector('.slider-track'), items = track.children;
+    var x0, from, lastX, lastT, v, moved = false, on = false, timer;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function able() { s.classList.toggle('can-drag', track.scrollWidth > track.clientWidth + 1); }
+    function left(i) { return items[i].offsetLeft - items[0].offsetLeft; }
+    function free() { s.classList.remove('is-free'); }
+    able();
+    window.addEventListener('resize', able);
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); }); // ссылки и логотипы не «отрываются» от карточки
+    track.addEventListener('pointerdown', function (e) {
+      moved = false;
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !s.classList.contains('can-drag')) return;
+      clearTimeout(timer);
+      on = true; x0 = lastX = e.clientX; from = track.scrollLeft; lastT = e.timeStamp; v = 0;
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (!on) return;
+      if (!moved && Math.abs(e.clientX - x0) < 6) return; // дрогнула рука — это нажатие, а не перетаскивание
+      if (!moved) { moved = true; track.setPointerCapture(e.pointerId); s.classList.add('is-drag', 'is-free'); }
+      if (e.timeStamp > lastT) v = (e.clientX - lastX) / (e.timeStamp - lastT);
+      lastX = e.clientX; lastT = e.timeStamp;
+      track.scrollLeft = from - (e.clientX - x0);
+    });
+    function end(e) {
+      if (!on) return;
+      on = false;
+      s.classList.remove('is-drag');
+      if (!moved) return;
+      var pos = track.scrollLeft, i = 0, k;
+      for (k = 1; k < items.length; k++) if (Math.abs(left(k) - pos) < Math.abs(left(i) - pos)) i = k;
+      if (Math.abs(v) > 0.3 && e.timeStamp - lastT < 80) { // рывок: следующая карточка по ходу движения
+        for (i = 0; i < items.length - 1 && left(i) <= pos; i++);
+        if (v > 0) i = Math.max(0, i - 1);
+      }
+      track.scrollTo({ left: left(i), behavior: calm.matches ? 'instant' : 'smooth' });
+      timer = setTimeout(free, 600); // привязку к карточкам возвращаем, когда лента доехала
+    }
+    track.addEventListener('pointerup', end);
+    track.addEventListener('pointercancel', end);
+    track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  }
   var sliders = document.querySelectorAll('.slider');
   sliders.forEach(initSlider);
+  document.querySelectorAll('.rv-slider').forEach(initDrag);
   window.addEventListener('resize', function () { sliders.forEach(function (s) { s._build && s._build(); }); });
 })();
 
@@ -660,12 +891,25 @@
     d.appendChild(body);
     return d;
   }
+  /* Фон секции: '' — серый, 'alt' — белый, остальное — значение data-theme; список вариантов приходит из shared/themes.py (conf.bg). У «Hero Banner» тема стоит на .hd-photo, у остальных — на секции; белый у обычной секции — класс alt, у hero — data-theme="white" */
+  function bgBox(el) { return el.matches('.sec, .hero-a, .hero-c') ? el : el.querySelector(':scope > .hd-photo'); }
+  function setBg(g, v) {
+    g.theme = v;
+    g.els.forEach(function (el) {
+      var box = bgBox(el);
+      if (!box) return;
+      var isSec = box.matches('.sec'), t = v === 'alt' ? (isSec ? '' : 'white') : v || (box === el ? '' : 'light');
+      if (isSec) box.classList.toggle('alt', v === 'alt');
+      if (t) box.setAttribute('data-theme', t); else box.removeAttribute('data-theme');
+    });
+  }
   // окно «Настройки» у каждого сочетания одно и то же: перерисовываем все по общему состоянию группы
   function drawSettings(g) {
     g.els.forEach(function (el) {
       if (!el._set) return;
       var box = document.createElement('div');
       box.className = 'ann-set';
+      box.setAttribute('data-theme', 'white'); // цвета окна не зависят от темы секции
       var h = document.createElement('p');
       h.className = 'set-title';
       h.textContent = g.title;
@@ -674,7 +918,7 @@
         if (!cfgOn(g, s)) return;
         box.appendChild(segRow(s.label, s.options, g.state[s.key], function (v) { g.state[s.key] = v; applyCfg(g); }));
       });
-      if (g.bg) box.appendChild(segRow('Фон', [['', 'белый'], ['alt', 'серый']], g.alt ? 'alt' : '', function (v) { g.alt = v === 'alt'; applyCfg(g); }));
+      if (g.bg) box.appendChild(segRow('Фон', g.conf.bg, g.theme, function (v) { setBg(g, v); applyCfg(g); }));
       var fields = g.conf.fields || [], about = g.conf.about || [];
       if (box.children.length === 1 && !fields.length && !about.length) {
         var none = document.createElement('p');
@@ -696,7 +940,6 @@
   function applyCfg(g) {
     var code = cfgCode(g), shown = null, wasOpen = g.els.some(function (el) { return el._set && el._set.pop.classList.contains('is-open'); });
     g.els.forEach(function (el) {
-      if (el.matches('section.sec')) el.classList.toggle('alt', g.alt);
       if (!el.hasAttribute('data-cfg')) return;
       var on = el.getAttribute('data-cfg') === code;
       el.hidden = !on;
@@ -716,13 +959,15 @@
     if (!anns.length) return;
     anns.forEach(function (ann) {
       var idEl = ann.querySelector('.id');
-      var conf = JSON.parse(ann.getAttribute('data-settings') || '{"settings":[],"bg":false}');
-      var g = { els: [], state: {}, conf: conf, alt: false };
+      var conf = JSON.parse(ann.getAttribute('data-settings') || '{"settings":[],"bg":[]}');
+      var g = { els: [], state: {}, conf: conf, theme: '' };
       conf.settings.forEach(function (s) { g.state[s.key] = s.default; });
       for (var el = ann.nextElementSibling; el && !el.matches('.ann, .ann-stop'); el = el.nextElementSibling) { // .ann-stop — вариант на демо-странице, не часть секции
         if (!el.classList.contains('grp')) g.els.push(el);
       }
-      g.bg = conf.bg && g.els.some(function (el) { return el.matches('section.sec'); });
+      g.bg = conf.bg.length && g.els.some(bgBox);
+      // секция со своей темой (отзывы, форма, первый экран) открывается в ней
+      if (g.bg) g.els.some(function (el) { var box = bgBox(el); return (g.theme = g.own = box && box.getAttribute('data-theme') || ''); });
       ann._grp = g;
       g.title = (idEl ? idEl.textContent + ' ' : '') + ann.querySelector('.ann-box b').textContent;
       // одна кнопка на секцию с названием; окно — название и настройки
@@ -746,6 +991,30 @@
   }
   initAnnotations();
 
+  /* ---------- Библиотека секций: сетка сайта поверх страницы ----------
+     Общая кнопка внизу справа; выбор запоминается. Колонки и промежутки — как у .g3 (05-library.css, .grid-view) */
+  (function () {
+    if (!document.querySelector('.ann')) return;
+    var view = document.createElement('div'), b = document.createElement('button');
+    view.className = 'grid-view';
+    view.setAttribute('aria-hidden', 'true');
+    view.innerHTML = '<div class="wrap"><div>' + new Array(13).join('<i></i>') + '</div></div>';
+    b.type = 'button';
+    b.className = 'ann-tag grid-sw';
+    function set(on) {
+      view.hidden = !on;
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? 'Скрыть сетку' : 'Показать сетку';
+      try { localStorage.setItem('msg-grid', on ? '1' : ''); } catch (e) { /* хранилище закрыто: просто не запоминаем */ }
+    }
+    b.addEventListener('click', function () { set(view.hidden); });
+    var saved = '';
+    try { saved = localStorage.getItem('msg-grid'); } catch (e) { /* то же */ }
+    set(saved === '1');
+    document.body.appendChild(view);
+    document.body.appendChild(b);
+  })();
+
   /* ---------- Библиотека секций: схлопывание отступов соседей с одним фоном ----------
      На обычных страницах это делает CSS (селектор соседей). В библиотеке между секциями стоят
      служебные элементы (пометки, подписи вариантов), поэтому класс sec-join ставим здесь. */
@@ -756,20 +1025,20 @@
       if (el.hidden || el.matches('.grp')) return;
       var isSec = el.matches('section.sec');
       el.classList.remove('sec-join');
-      var alt = el.classList.contains('alt');
-      if (isSec && prev && prev.alt === alt) el.classList.add('sec-join');
-      prev = isSec ? { alt: alt } : null; // hero, подменю и прочее разрывают цепочку
+      var bg = el.getAttribute('data-theme') || (el.classList.contains('alt') ? 'alt' : '');
+      if (isSec && prev && prev.bg === bg) el.classList.add('sec-join');
+      prev = isSec ? { bg: bg } : null; // hero, подменю и прочее разрывают цепочку
     });
   }
   document.querySelectorAll('main').forEach(function (m) {
     if (!m.querySelector(':scope > .ann')) return;
-    // в библиотеке фон секций чередуется: белый, серый, белый, серый…
+    // в библиотеке фон секций чередуется: серый, белый, серый, белый…; секции со своей темой остаются в ней
     var n = 0;
     m.querySelectorAll(':scope > .ann').forEach(function (a) {
       var g = a._grp;
       if (!g || !g.bg) return;
-      g.alt = n % 2 === 1;
-      g.els.forEach(function (el) { if (el.matches('section.sec')) el.classList.toggle('alt', g.alt); });
+      if (!g.els.some(function (el) { return el.matches('section.sec'); })) return;
+      if (!g.own) setBg(g, n % 2 === 1 ? 'alt' : '');
       drawSettings(g);
       n++;
     });
@@ -818,6 +1087,45 @@
     drop.style.width = w + 'px';
     drop.style.left = left + 'px';
   }
+  /* Переезжающая подложка: одна в строке меню (.hx-pill) и одна в каждом выпадающем окне (.hx-pane).
+     Стоит под пунктом, на который навели, а в строке меню без наведения — под пунктом с открытым окном.
+     Появляется сразу на месте, дальше переезжает; уходит с задержкой, чтобы не мигать в промежутках между пунктами */
+  function glide(box, quiet) {
+    var g = box._g, it = box._over || box.querySelector('.hx-item[aria-expanded="true"]');
+    if (it && !it.offsetWidth) it = null;
+    if (!g) {
+      if (!it) return;
+      g = box._g = document.createElement('span');
+      g.className = 'hx-glide';
+      g.setAttribute('aria-hidden', 'true');
+      box.appendChild(g);
+    }
+    box.querySelectorAll('.is-over').forEach(function (x) { if (x !== it) x.classList.remove('is-over'); });
+    if (!it) { g.classList.remove('is-on'); return; }
+    it.classList.add('is-over');
+    var b = box.getBoundingClientRect(), r = it.getBoundingClientRect(), jump = quiet || !g.classList.contains('is-on');
+    if (jump) g.style.transition = 'none';
+    g.style.width = r.width + 'px';
+    g.style.height = r.height + 'px';
+    g.style.transform = 'translate(' + (r.left - b.left) + 'px,' + (r.top - b.top) + 'px)';
+    // нижний пункт узкого окна стоит у срезанного угла: у подложки такой же срез
+    var vis = box.hasAttribute('data-w') ? [].slice.call(box.querySelectorAll('.hx-prod')).filter(function (x) { return x.offsetWidth; }) : [];
+    g.classList.toggle('is-cut', vis.length > 0 && vis[vis.length - 1] === it);
+    if (jump) { void g.offsetWidth; g.style.transition = ''; }
+    g.classList.add('is-on');
+  }
+  function over(box, it) {
+    clearTimeout(box._gt);
+    if (it) { if (it !== box._over) { box._over = it; glide(box); } }
+    else if (box._over) box._gt = setTimeout(function () { box._over = null; glide(box); }, 80);
+  }
+  function overAll(target) {
+    var it = target && target.closest('.hx-pill .hx-item, .hx-pane .hx-prod'), own = it && it.closest('.hx-pill, .hx-pane');
+    document.querySelectorAll('.hx-pill, .hx-pane').forEach(function (box) { over(box, box === own ? it : null); });
+  }
+  document.addEventListener('mouseover', function (e) { overAll(e.target); });
+  document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) overAll(null); });  // курсор ушёл из окна браузера
+  window.addEventListener('resize', function () { document.querySelectorAll('.hx-pill, .hx-pane').forEach(function (box) { glide(box, true); }); });
   function show(h, key) {
     clearTimeout(h._t);
     var prev = h.getAttribute('data-open');
@@ -848,6 +1156,7 @@
       fit(h);
     }
     list.forEach(function (b) { b.setAttribute('aria-expanded', b.getAttribute('data-hx') === key ? 'true' : 'false'); });
+    glide(h.querySelector('.hx-pill'));
     h.setAttribute('data-open', key);
     h.classList.add('is-open');
     document.documentElement.classList.add('hx-dimmed');
@@ -859,6 +1168,7 @@
     h.classList.remove('is-open');
     if (!document.querySelector('.hx-cont:not([hidden])')) document.documentElement.classList.remove('hx-dimmed');
     items(h).forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    glide(h.querySelector('.hx-pill'));
   }
   document.addEventListener('mouseover', function (e) {
     var h = e.target.closest('.hx');
@@ -1092,7 +1402,7 @@
     render(nav, cur);
     /* демо: карточки не меняются, страница возвращается к началу списка */
     var sec = nav.closest('section');
-    if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    if (sec) sec.scrollIntoView({ behavior: scrollMode() });
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('.pager [data-page]');
@@ -1137,4 +1447,11 @@
   }
   window.addEventListener('scroll', mark, { passive: true });
   mark();
+})();
+
+/* ---------- Раздел новости: ссылка news/index.html?topic=Советы открывает вкладку этого раздела ---------- */
+(function () {
+  var t = new URLSearchParams(location.search).get('topic');
+  if (!t) return;
+  document.querySelectorAll('.cards-filter [data-tab]').forEach(function (b) { if (b.textContent.trim() === t) b.click(); });
 })();
