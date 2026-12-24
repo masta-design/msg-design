@@ -7,81 +7,24 @@
    Перестановка секций ничего не ломает: правило смотрит на соседей, а не на тип секции. */
 .sec,.hero{padding:var(--sec-py) 0}
 .hero{padding-top:var(--hero-top)}
-.sec:not(.alt,[data-theme]) + .sec:not(.alt,[data-theme]),
-.sec.alt:not([data-theme]) + .sec.alt:not([data-theme]),
-.sec[data-theme=blue] + .sec[data-theme=blue],
-.sec[data-theme=night] + .sec[data-theme=night],
-.sec[data-theme=aqua] + .sec[data-theme=aqua],
+.sec:not(.alt) + .sec:not(.alt),
+.sec.alt + .sec.alt,
 .sec.sec-join{padding-top:calc(var(--same-gap) - var(--sec-py))} /* .sec-join — для страницы библиотеки, см. app.js */
-/* hero сливается с секцией того же фона под ним: расстояние одно — --hero-gap. Перед секцией другого фона отступы остаются. */
-.hero:not([data-theme]):has(+ .sec:not(.alt,[data-theme])),
-.hero[data-theme=white]:has(+ .sec.alt:not([data-theme])),
-.hero[data-theme=blue]:has(+ .sec[data-theme=blue]),
-.hero[data-theme=night]:has(+ .sec[data-theme=night]),
-.hero[data-theme=aqua]:has(+ .sec[data-theme=aqua]),
-.hero.no-bar{padding-bottom:0} /* .no-bar — синий первый экран до самого края */
-.hero:not(.no-bar,[data-theme]) + .sec:not(.alt,[data-theme]),
-.hero[data-theme=white] + .sec.alt:not([data-theme]),
-.hero[data-theme=blue] + .sec[data-theme=blue],
-.hero[data-theme=night] + .sec[data-theme=night],
-.hero[data-theme=aqua] + .sec[data-theme=aqua]{padding-top:var(--hero-gap)}
-.hero-a[data-theme]:not(:first-child){padding-top:var(--sec-py)} /* не под шапкой (библиотека): у цветного фона виден верхний край: отступ от него как у секции, а не как от крошек */
+/* hero без нижней границы сливается с белой секцией под ним: расстояние одно — --hero-gap.
+   Перед серой секцией отступы остаются. */
+.hero:has(+ .sec:not(.alt)){padding-bottom:0}
+.hero + .sec:not(.alt){padding-top:var(--hero-gap)}
 .sec:has(> .wrap > .stats){padding-top:var(--stats-py);padding-bottom:var(--stats-py)}
+.sec.alt{background:var(--bg-alt)}
 .sec-head{margin-bottom:var(--sp-40);display:flex;justify-content:space-between;align-items:flex-end;gap:var(--sp-32)}
 .sec-head .lead{margin-top:.5lh}
 .sec-head .kicker{margin-bottom:0.5rem}
 .sec-head > .btns{flex-direction:column;align-items:flex-end;flex-shrink:0;gap:var(--sp-16)} /* ссылка и кнопка справа от заголовка — столбиком, по правому краю */
 .kicker{font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-bold);color:var(--text-link)}
 .grid{display:grid;gap:var(--sp-24)}
-/* Карточки (.g3) — сетка на 12 колонок, ряды делятся сами по числу карточек: короткие ряды первыми, пустых мест нет (решение пользователя 2026-12-23).
-   Сколько карточек в ряду, решает ширина контейнера: карточка не уже 340px (21.25rem), иначе слова часто переносятся.
-     от 89.5rem (экран примерно от 1570) — до четырёх; от 66.75rem (экран от 1205) — до трёх;
-     от 55rem (экран от 1020) — по две, при нечётном числе последние три в один ряд (около 300px); уже — планшет и телефон, 06-responsive.css.
-   --s — сколько колонок из 12 занимает карточка. .g2 — всегда две колонки («Две карточки», два документа). */
-.g2{grid-template-columns:repeat(2,1fr)}
-.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@container wrap (width > 55rem){
-  .g3{grid-template-columns:repeat(12,minmax(0,1fr))}
-  .g3 > *{--s:6;grid-column:span var(--s)}
-}
-/* по две; нечётное число — последние три в один ряд */
-@container wrap (55rem < width < 66.75rem){
-  .g3 > :first-child:nth-last-child(3),
-  .g3 > :first-child:nth-last-child(odd) ~ :nth-last-child(-n+3){--s:4}
-}
-/* до трёх: остаток 2 — первый ряд из двух; остаток 1 — два ряда по две; одна карточка — половина ширины */
-@container wrap (66.75rem <= width < 89.5rem){
-  .g3 > *{--s:4}
-  .g3 > :first-child:is(:last-child,:nth-last-child(3n+2),:nth-last-child(3n+4)),
-  .g3 > :first-child:nth-last-child(3n+2) + *,
-  .g3 > :first-child:nth-last-child(3n+4) ~ :nth-child(-n+4){--s:6}
-}
-/* до четырёх: ряды по три идут первыми, их столько, сколько не хватает до полного деления на четыре; пять — это 2 + 3 */
-@container wrap (width >= 89.5rem){
-  .g3 > *{--s:3}
-  .g3 > :first-child:is(:nth-last-child(3),:nth-last-child(4n+7),:nth-last-child(4n+6),:nth-last-child(4n+9)),
-  .g3 > :first-child:is(:nth-last-child(3),:nth-last-child(4n+7)) ~ :nth-child(-n+3),
-  .g3 > :first-child:nth-last-child(4n+6) ~ :nth-child(-n+6),
-  .g3 > :first-child:nth-last-child(4n+9) ~ :nth-child(-n+9),
-  .g3 > :first-child:nth-last-child(5) ~ *{--s:4}
-  .g3 > :first-child:is(:last-child,:nth-last-child(2),:nth-last-child(5)),
-  .g3 > :first-child:is(:nth-last-child(2),:nth-last-child(5)) + :nth-child(2){--s:6}
-}
-/* Подборка со ссылкой на весь список (img_cards(tease=True): новости, акции): чем шире секция, тем больше карточек — 8, 6 или 4, полными рядами.
-   Лишние скрыты, все есть по ссылке «Все…» в заголовке. Где такой ссылки нет, карточки не скрываем. */
-@container wrap (width >= 89.5rem){
-  .tease > :nth-child(n+9){display:none}
-  .g3.tease.tease.tease:has(> :nth-child(9)) > *{--s:3}
-}
-@container wrap (66.75rem <= width < 89.5rem){
-  .tease > :nth-child(n+7){display:none}
-  .g3.tease.tease.tease:has(> :nth-child(7)) > *{--s:4}
-}
-@container wrap (width < 66.75rem){.tease > :nth-child(n+5){display:none}}
-@container wrap (55rem < width < 66.75rem){.g3.tease.tease.tease:has(> :nth-child(5)) > *{--s:6}}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
 /* поля карточки — от её ширины (проценты считаются от ширины колонки): 16px в узкой, 24px в карточке от 400px; × множитель отступов из scale.py */
-/* .card — подложка темы: на белой секции серая, на светлой белая; рамки нет */
-.card{background:var(--card);border-radius:var(--r-card);padding:calc(clamp(1rem,6%,1.5rem) * var(--space-mul))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);padding:calc(clamp(1rem,6%,1.5rem) * var(--space-mul))}
 .check{list-style:none;margin:0;padding:0;display:grid;gap:0.625rem}
 .check li{position:relative;padding-left:1.75rem}
 .check li::before{content:"check";font-family:"Material Symbols Sharp";font-weight:normal;font-style:normal;font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24;text-transform:none;letter-spacing:normal;position:absolute;left:0;top:0;color:inherit}
@@ -93,38 +36,29 @@
 /* Заголовок hero A и D адаптивный: 44px на узких экранах, до 76px на широких */
 .hero-a h1,.hero-d h1{line-height:var(--lh-h);letter-spacing:-.03em;text-wrap:balance}
 /* Hero A: заголовок и подзаголовок слева, список и кнопки справа, ниже фото почти во всю ширину экрана */
-/* 7 + 5 колонок сетки */
-.ha-top{display:grid;grid-template-columns:minmax(0,var(--col-7)) minmax(0,1fr);gap:var(--sp-24);align-items:end}
+.ha-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--sp-64);align-items:end}
 .ha-titles{display:flex;flex-direction:column;gap:var(--sp-20)}
 .ha-titles .lead{max-width:42.5rem}
 .ha-side{display:flex;flex-direction:column;gap:var(--sp-24);align-items:flex-start}
 .ha-media{padding-top:var(--sp-56)}
 .ha-media .ph{width:100%;max-height:45rem}
-/* Hero D (на главной и страницах сервисов), по исходному макету: синяя тема, текст слева, фото справа до края экрана. Фото 16:9 занимает 62,6% ширины и
-   уменьшается вместе с экраном целиком, поэтому не обрезается; высота экрана не влияет. Верх фото под шапкой (--ht), левый край — диагональ (09-brand.css) */
+/* Hero D: фото на всю ширину экрана, текст поверх, под фото полоса покупки */
 .hero-d{padding-top:0}
-.hd-photo{--ht:0px;position:relative;min-height:calc(var(--ht) + 36.3cqi);padding-top:var(--ht);display:flex;align-items:center;overflow:clip}
-/* фото на 2px ниже края, лишнее срезает overflow: высота блока дробная, и на самом краю сквозь сглаженный срез просвечивал синий фон */
-.hd-photo > .ph{position:absolute;inset:var(--ht) 0 -2px auto;width:62.6%;aspect-ratio:auto;padding:0;background:var(--cover);--ph-line:var(--cover-line)}
+.hd-photo{position:relative;min-height:clamp(min(30rem,80svh),62svh,42.5rem);display:flex;align-items:flex-start}
+.hd-photo > .ph{position:absolute;inset:0;border:0;border-radius:0;justify-content:flex-end;align-items:flex-end;padding:1.5rem 10% 6rem}
+/* затемнение фото слева под текстом: плавный градиент (ease-in-out, как у градиента под шапкой); --hd-shade использует и шапка поверх hero */
+:root{--hd-shade:linear-gradient(90deg,rgba(17,17,17,.8) 0,rgba(17,17,17,0.6) 40%,rgba(17,17,17,0.592) 42.917%,rgba(17,17,17,0.566) 45.833%,rgba(17,17,17,0.523) 48.75%,rgba(17,17,17,0.461) 51.667%,rgba(17,17,17,0.385) 54.583%,rgba(17,17,17,0.3) 57.5%,rgba(17,17,17,0.215) 60.417%,rgba(17,17,17,0.139) 63.333%,rgba(17,17,17,0.077) 66.25%,rgba(17,17,17,0.034) 69.167%,rgba(17,17,17,0.008) 72.083%,rgba(17,17,17,0) 75%)}
+.hd-photo > .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--hd-shade)}
 .hd-photo > .wrap{position:relative;width:100%;pointer-events:none}
 /* Хлебные крошки на фото: если страница начинается с hero D, build.py ставит крошки внутрь hero, над заголовком */
-.hd-crumbs{position:relative;padding-top:var(--sp-20);color:var(--text-secondary);pointer-events:auto}
-.hd-crumbs a{color:var(--text-secondary)}
-.hd-crumbs a:hover{color:var(--text-primary)}
+.hd-crumbs{position:relative;padding-top:var(--sp-20);color:var(--text-inverse-secondary);pointer-events:auto}
+.hd-crumbs a{color:var(--text-inverse-secondary)}
+.hd-crumbs a:hover{color:var(--text-inverse-primary)}
 .hd-photo:has(.hd-crumbs) .hd-text{padding-top:var(--sp-32)}
-.hd-text{max-width:54cqi;padding:var(--sp-32) 0;display:flex;flex-direction:column;gap:clamp(1rem,1.7cqi,var(--sp-32));pointer-events:auto}
-/* размеры текста уменьшаются вместе с фото: hero держит пропорции макета, текст не заходит на диагональ */
-.hd-text h1{max-width:51cqi;font-size:min(var(--num-hero),4.6cqi);line-height:calc(.98em + 5px);letter-spacing:-.045em}
-/* лид и список — 4 колонки сетки (считаются от ширины первого экрана), но не заходят на диагональ фото */
-.hd-text :is(.lead,.check){max-width:min((min(100cqi,var(--wrap)) - 2*var(--pad) + var(--sp-24))*4/12 - var(--sp-24),38cqi)}
-.hd-text .lead{font-size:var(--h4-fluid);line-height:var(--lh);letter-spacing:-.015em}
-.hd-text .btns{margin-top:clamp(0.25rem,1cqi,var(--sp-20));gap:1rem}
-.lead-sec .form > .btn-primary{height:4rem;padding:0 2rem}
-.hd-text .btn{height:clamp(3rem,4.6cqi,4rem);padding:0 clamp(1.25rem,1.9cqi,2rem)}
-.hd-text .lead,.hd-text .check li{color:var(--text-primary)}
-.hd-text .check li::before{color:var(--link)}
-.hd-bar{position:relative;margin-top:-4rem;background:var(--surface);border-radius:var(--r-card);box-shadow:0 12px 40px color-mix(in srgb,var(--c-navy) 12%,transparent);padding:var(--sp-28) var(--sp-32);display:grid;gap:var(--sp-24);align-items:center;
-  grid-template-columns:minmax(max-content,calc((100% + 2*var(--sp-32) + var(--sp-24))*3/12 - var(--sp-24) - var(--sp-32))) minmax(0,1fr) auto} /* цена — 3 колонки сетки за вычетом поля полосы, описание — с четвёртой */
+.hd-text{max-width:42.5rem;padding:var(--sp-72) 0 var(--sp-128);display:flex;flex-direction:column;gap:var(--sp-20);color:var(--text-inverse-primary);pointer-events:auto}
+.hd-text .lead,.hd-text .check li{color:var(--text-inverse-primary)}
+.hd-text .check li::before{color:var(--text-inverse-primary)}
+.hd-bar{position:relative;margin-top:-4rem;background:var(--bg);border-radius:var(--r-card);box-shadow:0 12px 40px rgba(0,0,0,.1);padding:var(--sp-28) var(--sp-32);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-40);align-items:center}
 /* кнопки всегда в правой колонке: без текста посередине они не прилипают к цене (решение пользователя 06.12) */
 .hd-bar>.btns{grid-column:3}
 .hd-price{display:flex;flex-direction:column;gap:0.25rem}
@@ -135,62 +69,46 @@
 .hero-body .lead{max-width:37.5rem}
 .hero-note{max-width:35rem}
 .hero-video .ph-play{transition:background .15s}
-.hero-video[data-video="click"] .ph-play:hover{background:var(--c-grey)} /* светлее места под фото (grey-2), иначе кнопка на нём пропадает */
-.hero-video.is-playing .ph-play{background:var(--action);color:var(--on-action)}
-.hero-video.is-playing .ph-play.ph-play:hover{background:var(--action-hover)}
-/* Hero D с видео: кнопка play по центру видимой части кадра */
-.hd-photo > .hero-video .ph-play{position:absolute;z-index:1;margin:0;top:50%;left:62%;transform:translate(-50%,-50%)}
+.hero-video[data-video="click"] .ph-play:hover{background:var(--accent-soft)}
+.hero-video.is-playing .ph-play{background:var(--accent);color:var(--text-inverse-primary);border-color:var(--accent)}
+/* Hero D с видео: затемнение как у фото; слева 60% ширины контента под текст, кнопка play по центру правых 40% */
+.hd-photo > .hero-video .ph-play{position:absolute;z-index:1;margin:0;top:50%;transform:translate(-50%,-50%);left:calc((100% - min(100%,var(--wrap)))/2 + var(--pad) + (min(100%,var(--wrap)) - 2 * var(--pad)) * .8)}
+.hd-photo:has(> .hero-video) .hd-text{max-width:min(42.5rem,60%)}
 .hero-c{padding:var(--sp-32) 0} /* компактный hero: отступы сверху и снизу одинаковые */
 .hero-c .hero-body{max-width:56.25rem}
-@container wrap (width >= 89.5rem){.hero-c .hero-body{max-width:var(--col-7)}}
 
 /* ---------- Подменю ---------- */
-/* подменю — фон как у прилипшей шапки */
+/* подменю — полупрозрачный белый фон с сильным размытием под ним, как у прилипшей шапки */
 .subnav{position:sticky;top:var(--hdr-vis);z-index:var(--z-subnav);background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--line)}
 .subnav .wrap{display:flex;align-items:center;gap:var(--sp-36);height:3.5rem}
 .subnav a.sn{height:3.5rem;display:flex;align-items:center;color:var(--text-secondary);font-weight:var(--fw-medium);font-size:var(--fs-m);border-bottom:2px solid transparent;margin-bottom:-1px}
-.subnav a.sn:hover{color:var(--text-primary)}
-.subnav a.sn.is-active{color:var(--text-link);border-bottom-color:var(--action)}
+.subnav a.sn:hover{color:var(--text-primary);text-decoration:none}
+.subnav a.sn.is-active{color:var(--text-link);border-bottom-color:var(--accent)}
 .subnav a.sn{white-space:nowrap;flex-shrink:0}
 
 
 /* ---------- Карточки услуг ---------- */
-/* «Карточки с фото»: фото 3:2 сверху, текст под ним вровень с левым краем фото, справа отступ 24px (как между колонками). Без рамки и заливки, фото со скруглением, справа снизу у фото скос, дата — последней строкой под текстом. С полем theme карточка залита цветом темы, см. ниже. */
+/* «Карточки с фото»: фото 3:2 сверху, текст под ним вровень с левым краем фото, справа отступ 24px (как между колонками). Без рамки и заливки, фото со скруглением, дата на белой плашке в левом верхнем углу фото. */
 .svc{display:block;padding:0;background:none;border:0;border-radius:0;color:var(--text-primary)}
-a.svc:hover{color:var(--text-primary)}
+a.svc:hover{text-decoration:none;color:var(--text-primary)}
 a.svc:hover :is(h2,h3){color:var(--text-link)}
 .svc-in{display:flex;flex-direction:column}
+.svc .ph{border-width:1.5px;border-radius:var(--r-card)}
 .svc-media{position:relative}
+.svc-tag{position:absolute;top:1rem;left:1rem;max-width:calc(100% - 2rem);background:var(--bg);color:var(--text-primary);border-radius:0;padding:0.25rem 0.625rem;
+  font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium)} /* дата словами, 14px, без прописных (Д6) */
+/* рубрика новости под заголовком и описанием карточки (Д21): мелкий серый текст, не ссылка */
+.svc-topic{margin:0;font-size:var(--fs-s);line-height:var(--lh-s);font-weight:var(--fw-medium);color:var(--text-secondary)}
 .svc-body{padding:var(--sp-20) var(--sp-24) 0 0;display:flex;flex-direction:column;gap:0.625rem;flex:1}
-.svc-date{margin:0;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s)} /* дата словами, 14px, без прописных (Д6) */
 .svc .svc-note{margin:0 0 0.375rem;font-size:var(--fs-s);line-height:inherit;letter-spacing:normal;font-weight:var(--fw-bold)}
 .svc-body ul{margin:0;padding-left:1.125rem;color:var(--text-secondary);font-size:var(--fs-s);line-height:var(--lh-s);display:grid;gap:0.25rem}
 .svc-foot{margin-top:auto;padding-top:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem var(--sp-20)}
 .grid:has(> .svc){row-gap:var(--sp-48)}
 .price{font-weight:var(--fw-bold);font-size:var(--fs-l)}
 .price small{font-weight:var(--fw-regular);font-size:var(--fs-s);color:var(--text-secondary)}
-/* карточка с полем theme (направления): своя заливка и скос у карточки, а не у фото; за объектом паттерн направления (поле pattern). Объект — PNG без фона */
-.svc[data-theme]{position:relative}
-.svc[data-theme] > .svc-in{height:100%;background:var(--surface);overflow:clip}
-.svc[data-theme] .svc-media{aspect-ratio:3/2;overflow:clip}
-.svc[data-theme] .svc-media .ph{position:absolute;inset:0;aspect-ratio:auto;background:none;--c:0px}
-.svc[data-theme] .svc-media .ph::before{content:none}
-.svc[data-theme] .svc-body{padding:var(--sp-24) 6.7cqi max(14cqi,var(--sp-40))}
-.svc[data-theme] :is(h2,h3){font-size:min(var(--h3-fluid),7.5cqi)}
-.svc[data-theme] :is(h2,h3) a{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.svc[data-theme] :is(h2,h3) .arr{color:var(--link)}
-/* направление: страницу раздела открывает вся карточка (ссылка заголовка растянута), ссылки на сервисы лежат выше неё */
-.svc[data-theme] :is(h2,h3) > a::after{content:"";position:absolute;inset:0;z-index:1}
-.svc[data-theme] .svc-links{position:relative;z-index:2;width:fit-content}
-/* наведение: движется паттерн (09-brand.css, app.js); стрелка и объект стоят (решение пользователя 2026-12-23) */
-/* карточка-ссылка с кнопкой внутри: ссылка у заголовка растянута на всю карточку, кнопка лежит выше неё */
-article.svc:has(.svc-cover){position:relative}
-.svc-cover::after{content:"";position:absolute;inset:0;z-index:1}
-.svc:has(.svc-cover:hover) .svc-cover{color:var(--text-link)}
 /* группа сервисов — заголовок сверху, под ним горизонтальные карточки в две колонки */
-.sec-head h2:has(a){font-size:min(var(--h2-fluid),8.7cqi)} /* длинное название со стрелкой помещается на телефоне в строку */
 .sec-head h2 a{color:var(--text-primary)} /* заголовок секции — ссылка со стрелкой (группы сервисов в каталоге) */
-.sec-head h2 a:hover{color:var(--text-link)}
+.sec-head h2 a:hover{color:var(--text-link);text-decoration:none}
 .sec-head h2 .arrow{white-space:nowrap}
 
 
@@ -201,27 +119,16 @@ article.svc:has(.svc-cover){position:relative}
 .slider-track > *{scroll-snap-align:start}
 .slider.one .slider-track{grid-auto-columns:100%}
 .slider-nav{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-top:var(--sp-24)}
-/* стрелки слайдера — одна планка из логотипа, разрезанная наклоном буквы М (50°) на две кнопки. Половины заходят друг на друга на --cutx без зазора в 4px */
-.slider-btn{--cutx:2.5rem;--e:0.875rem;display:inline-flex;align-items:center;justify-content:center;width:6.5rem;height:3rem;padding:0;border:0;font-size:1.5rem;cursor:pointer;background:var(--action);color:var(--on-action);transition:background .15s,color .15s,scale .16s cubic-bezier(.23,1,.32,1)}
-@media (prefers-reduced-motion:no-preference){.slider-btn:active:not(:disabled){scale:.97}}
-.slider-prev{padding-right:1.25rem;clip-path:polygon(var(--e) 0,100% 0,calc(100% - var(--cutx)) 100%,0 100%,0 var(--e))}
-.slider-next{padding-left:1.25rem;margin-left:calc(4px - var(--cutx));clip-path:polygon(var(--cutx) 0,100% 0,100% calc(100% - var(--e)),calc(100% - var(--e)) 100%,0 100%)}
-.slider-btn:hover{background:var(--action-hover)}
-.slider-btn:disabled{background:var(--card);color:var(--text-2);cursor:default}
-.slider-btn:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--on-action)}
+.slider-btn{display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:var(--fs-l);cursor:pointer;color:var(--text-primary)}
+.slider-btn:hover{border-color:var(--ink)}
+.slider-btn:disabled{opacity:.35;cursor:default}
 .dots{display:flex;gap:0.5rem}
-.slider-arrows{display:flex}
-.dot{width:0.5rem;height:0.5rem;background:var(--line);border:0;padding:0;cursor:pointer}
-.dot.is-active{background:var(--link);width:1.5rem}
+.slider-arrows{display:flex;gap:0.75rem}
+.dot{width:0.5rem;height:0.5rem;border-radius:50%;background:var(--line);border:0;padding:0;cursor:pointer}
+.dot.is-active{background:var(--ink);width:1.5rem;border-radius:4px}
 
 /* ---------- Изображение + текст ---------- */
-/* медиа — 6 колонок, текст — 4 колонки по центру другой половины: строки не длиннее удобного, поля слева и справа одинаковые */
-.it{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-24);align-items:center}
-@container wrap (width > 55rem){
-  .it > .it-body{container-type:inline-size;padding-inline:var(--sp-24)}
-  .it > .it-body h2{font-size:min(var(--h2-fluid),11.2cqi)} /* длинное слово не шире колонки */
-}
-@container wrap (width >= 66.75rem){.it > .it-body{padding-inline:var(--half-col)}}
+.it{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-64);align-items:center}
 .it > .it-media{align-self:start} /* текст выше картинки — картинка от начала текста; картинка выше — текст по центру неё */
 .it-body{display:flex;flex-direction:column;gap:var(--sp-20);align-items:flex-start}
 .it-body p{max-width:var(--measure);color:var(--text-secondary)}
@@ -236,7 +143,7 @@ article.svc:has(.svc-cover){position:relative}
 .inc ul,.adv ul{margin:0;padding-left:1.25rem;color:var(--text-secondary);display:grid;gap:0.5rem}
 
 /* ---------- Цена (hero D) ---------- */
-.tariff-price{font-size:var(--num-price);line-height:var(--lh-h);font-weight:var(--fw-head);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tariff-price{font-size:var(--num-price);line-height:var(--lh-h);font-weight:var(--fw-bold);letter-spacing:-.02em}
 .tariff-price small{font-size:var(--fs-m);font-weight:var(--fw-regular);color:var(--text-secondary);letter-spacing:0}
 
 
@@ -255,40 +162,23 @@ article.svc:has(.svc-cover){position:relative}
 /* вариант B: список без аккордеона */
 
 /* ---------- Шаги ---------- */
-
-/* шагов 2, 3, 4 или 6 (--n) — на широком экране все в один ряд, по сетке. Секция уже 89.5rem — шесть по три, уже 66.75rem — четыре по два;
-   планшет и телефон — 06-responsive.css */
-.steps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--sp-24);row-gap:var(--sp-56)}
-@container wrap (width < 89.5rem){.steps-6{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container wrap (width < 66.75rem){.steps-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.step{display:flex;flex-direction:column;gap:var(--sp-28);min-width:0}
-.step-num{align-self:flex-start;display:flex;align-items:flex-end;width:2.1em;height:2.1em;padding:0 0 .22em .26em;font-size:var(--num-step);line-height:1;font-weight:var(--fw-num);letter-spacing:-.05em;font-variant-numeric:tabular-nums;background:var(--surface);color:var(--link)} /* все номера одинаковые: синяя плашка со скосом (data-theme=blue в разметке), цифры бирюзовые */
-/* линия пути: сверху вправо, в конце спускается под 45° к следующему номеру; высота .5em номера, толщина 2px */
-.step-t{display:grid;gap:0.75rem}
-.step-t .h4{font-size:var(--h-card)} /* заголовок шага — крупно, описание — обычным текстом второго цвета */
+/* крупный номер, под ним название и описание; до 5 шагов в ряду (--n задаёт steps() в blocks.py), дальше следующий ряд */
+.steps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--sp-40);row-gap:var(--sp-56)}
+.step{display:flex;flex-direction:column;gap:var(--sp-24);min-width:0}
+.step-num{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.step-t{display:grid;gap:0.5rem}
 /* номер в кружке — в шагах столбиком (колонки «Как подключить», калькулятор выплаты) */
-.step-n{width:2.75rem;height:2.75rem;border:1.5px solid var(--link);color:var(--link);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);background:var(--surface);position:relative;z-index:1;flex-shrink:0}
+.step-n{width:2.75rem;height:2.75rem;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:var(--fw-bold);background:var(--bg);position:relative;z-index:1;flex-shrink:0}
+.sec.alt .step-n{background:var(--bg-alt)}
 .step p{color:var(--text-secondary)}
-/* шаги раскрываются по порядку: плашка номера открывается от своего верхнего скоса к нижнему (край всё время под 45°), из-за неё вправо выходит текст,
-   следующий номер стартует, пока текст ещё едет. Место занято сразу, раскладка не прыгает. Класс is-wait ставит скрипт и только секции ниже экрана:
-   без скрипта, при уменьшенном движении и в печати шаги видны сразу */
-@media screen and (prefers-reduced-motion:no-preference){
-  .steps[data-reveal]{--e:cubic-bezier(.23,1,.32,1)}
-  .steps[data-reveal] > .step > .step-num{transition:clip-path .5s cubic-bezier(.65,0,.15,1) var(--d,0s);
-    clip-path:polygon(var(--tl) 0,100% 0,100% 0,100% calc(100% - var(--br)),calc(100% - var(--br)) 100%,0 100%,0 100%,0 var(--tl))}
-  .steps[data-reveal] .step-t > *{transition:opacity .25s ease calc(var(--d,0s) + var(--s)),translate .36s var(--e) calc(var(--d,0s) + var(--s))}
-  .steps[data-reveal] .step-t > h3{--s:.1s}
-  .steps[data-reveal] .step-t > p{--s:.14s}
-  .steps[data-reveal] > .step.is-wait > .step-num{clip-path:polygon(var(--tl) 0,var(--tl) 0,var(--tl) 0,var(--tl) 0,0 var(--tl),0 var(--tl),0 var(--tl),0 var(--tl))}
-  .steps[data-reveal] .is-wait .step-t > *{opacity:0;translate:-1rem 0}
-}
 
 /* ---------- Цифры ---------- */
-/* «Цифры»: четыре значения — по 3 колонки сетки, значения и подписи от левого края; шапка и сноска по центру */
-.stats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--sp-24)}
-.stat{display:flex;flex-direction:column;gap:0.75rem}
-.stat b{font-size:min(var(--num-step),19cqi);line-height:1;font-weight:var(--fw-num);letter-spacing:-.05em;color:var(--link);white-space:nowrap}
-/* крупные тонкие цифры, но не шире колонки: 19cqi — 19% ширины колонки (.stat — контейнер col), «500 000+» занимает почти всю её ширину.
+/* «Цифры»: значения и подписи по центру колонок, между колонками вертикальные линии; шапка и сноска тоже по центру */
+.stats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.stat{display:flex;flex-direction:column;align-items:center;gap:0.625rem;padding:0 var(--sp-24);text-align:center}
+.stat + .stat{border-left:1px solid var(--line)}
+.stat b{font-size:min(var(--num-step),21cqi);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
+/* как номера «Шагов», но не шире колонки: 21cqi — 21% ширины колонки (.stat — контейнер col), «500 000+» занимает около 93% её ширины.
    Размер меняется плавно, без ступеньки на телефоне */
 .stat span{color:var(--text-secondary)}
 .sec:has(> .wrap > .stats) .sec-head{justify-content:center;text-align:center}
@@ -303,10 +193,8 @@ article.svc:has(.svc-cover){position:relative}
 
 
 /* ---------- География ---------- */
-/* «Список городов»: сверху заголовок, сноска и кнопка справа, под ними строка с поиском и вкладками, ниже города на всю ширину:
-   колонок 3, 4 или 6 — столько, чтобы они вставали по сетке. Ответ поиска и карточка выбранного города — между строкой поиска и городами.
-   На планшете и телефоне всё друг под другом */
-.geo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-40)}
+/* «Список городов»: слева заголовок, сноска, кнопка и карточка города; справа поиск, вкладки и города в три узкие колонки */
+.geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:var(--sp-128);align-items:start}
 .geo-side{display:flex;flex-direction:column;gap:var(--sp-24)}
 .geo-side .sec-head{margin-bottom:0}
 .geo-side .note-foot{margin-top:0}
@@ -314,32 +202,15 @@ article.svc:has(.svc-cover){position:relative}
 .cities{columns:3;column-gap:var(--sp-32);font-size:var(--fs-l);line-height:2.25rem;color:var(--text-secondary)}
 .cities li{break-inside:avoid}
 .cities.more li:nth-child(n+25){display:none}
-@container wrap (width > 55rem){
-  .geo{grid-template-columns:repeat(12,minmax(0,1fr));gap:0 var(--sp-24)}
-  .geo-side{display:contents}
-  .geo-side > *{grid-column:1 / span 8}
-  .geo-side > .note-foot{grid-row:2;margin-top:var(--sp-16);max-width:var(--measure)}
-  .geo-side > .btns{grid-column:9 / -1;grid-row:1 / span 2;align-self:end;justify-content:flex-end}
-  .geo-list,.geo-list > [data-tabs]{display:contents}
-  .geo-list > .geo-find{grid-column:span 4;grid-row:3;align-self:end;margin:var(--sp-40) 0 0}
-  .geo-list .tab-chips{grid-column:span 8;grid-row:3;align-self:end;margin:var(--sp-40) 0 0}
-  .geo-side > .geo-res{grid-row:4;grid-column:1 / span 6}
-  .geo-side > .geo-res:not(:empty){margin-top:var(--sp-32)}
-  .geo-wrap{grid-column:1 / -1;grid-row:5;margin-top:var(--sp-32)}
-  .cities{columns:4 15rem;column-gap:var(--sp-24)}
-}
-/* широкий экран: шесть колонок по две колонки сетки, видно 24 города — ряды полные. В списке до 20 городов остаётся четыре: шестая была бы пустой.
-   Пять колонок не ставить: 12 на 5 не делится, города не попадают в сетку */
-@container wrap (width >= 89.5rem){.cities:has(> :nth-child(21)){columns:6}}
 /* весь список — в области до половины высоты экрана с прокруткой (колонки внутри не ломаются: высоту ограничивает обёртка) */
 .geo-scroll{max-height:max(20rem,50svh);overflow-y:auto;overscroll-behavior:contain}
 .geo-more{margin-top:var(--sp-16)}
 
 /* ---------- Галерея ---------- */
-/* «Галерея»: 4 и больше изображений — слайдер на всю ширину экрана: два изображения по 6 колонок сетки и край третьего, стрелки у заголовка, точки под слайдером по центру */
+/* «Галерея»: 4 и больше изображений — слайдер на всю ширину экрана, стрелки у заголовка, точки под слайдером по центру */
 .gal{--edge:max(var(--pad),calc((100% - var(--wrap))/2 + var(--pad)))}
 .gal-sl .sec-head{align-items:flex-end}
-.gal-sl .slider-track{grid-auto-columns:var(--col-6);padding:0 var(--edge);scroll-padding:0 var(--edge)}
+.gal-sl .slider-track{grid-auto-columns:calc(55% - 1rem);padding:0 var(--edge);scroll-padding:0 var(--edge)}
 .gal-sl .gal-nav{justify-content:center;margin-top:var(--sp-32)}
 .gal-item figcaption{margin-top:0.625rem;font-size:var(--fs-s);color:var(--text-secondary)}
 figure{margin:0}
@@ -348,137 +219,55 @@ figure{margin:0}
 .video .ph{flex-direction:column}
 
 /* ---------- Отзывы ---------- */
-/* тёмная секция, синие карточки с бирюзовыми кавычками и звёздами («Инверсия» в брендбуке): бирюзовый не соседствует с серым. Слева заголовок и средняя оценка, справа слайдер по две карточки; карточки на подложке (на белом фоне серая, на сером белая) */
-/* 4 + 8 колонок; отзыв — 4 колонки */
-.rv{display:grid;grid-template-columns:minmax(0,var(--col-4)) minmax(0,1fr);grid-template-rows:auto 1fr;gap:var(--sp-40) var(--sp-24)}
-/* заголовок и стрелки слайдера — в одной строке, под ними оценка и карточки: строки слайдера — subgrid общей сетки */
-.rv-head{grid-area:1/1/2/-1;align-self:center;padding-right:12rem}
-.rv-head .lead{margin-top:.5lh}
-.rv-side{grid-area:2/1;display:flex;flex-direction:column}
-.rv-score{display:flex;flex-direction:column;gap:var(--sp-32);margin-top:auto}
-.rv-num{display:flex;flex-direction:column;gap:var(--sp-48)}
-.rv-num > b{color:var(--link);margin-left:-.05em;font-size:var(--num-score);line-height:.8;font-weight:var(--fw-num);letter-spacing:-.07em}
+/* слева заголовок и средняя оценка, справа слайдер по две карточки; карточки на подложке (на белом фоне серая, на сером белая) */
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--sp-64);align-items:start}
+.rv-side{display:flex;flex-direction:column;gap:var(--sp-16);padding-top:calc(2.75rem + var(--sp-24))} /* вровень с карточками: стрелки слайдера 44px + отступ под ними */
+.rv-score{display:flex;flex-direction:column;gap:1.5rem;margin-top:var(--sp-24)}
+.rv-num{display:flex;align-items:last baseline;gap:var(--sp-16)} /* число отзывов справа от оценки, последняя строка по базовой линии цифры */
+.rv-num > b{font-size:var(--num-step);line-height:1;font-weight:var(--fw-regular);letter-spacing:-.03em}
 .rv-big{display:flex;gap:0.25rem}
 /* звезда в синем квадрате; --fill — сколько квадрата закрашено (последний — на дробную часть оценки), остаток контрастен фону */
-.rv-big span{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;color:var(--on-action);font-size:1.625rem;
-  background:linear-gradient(90deg,var(--action) var(--fill),var(--control) var(--fill))}
-.rv-slider{grid-area:1/2/3/3;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid}
-.rv-slider .slider-track{grid-row:2}
-.rv-slider .slider-nav{grid-row:1;align-self:center;margin:0;justify-content:flex-end}
+.rv-big span{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;color:var(--text-inverse-primary);font-size:1.625rem;
+  background:linear-gradient(90deg,var(--accent) var(--fill),var(--bg-alt) var(--fill))}
+.sec.alt .rv-big span{background:linear-gradient(90deg,var(--accent) var(--fill),var(--bg) var(--fill))}
+.rv-slider{display:flex;flex-direction:column-reverse}
+.rv-slider .slider-nav{margin:0 0 var(--sp-24);justify-content:flex-end}
 .rv-slider .dots{display:none}
-/* отзывы перетаскиваются мышью (app.js ставит can-drag, когда есть что листать) */
-.can-drag > .slider-track{cursor:grab;-webkit-user-select:none;user-select:none}
-.can-drag.is-drag > .slider-track,.can-drag.is-drag > .slider-track *{cursor:grabbing}
-.can-drag.is-free > .slider-track{scroll-snap-type:none}
-/* лента уходит вправо до края экрана: видны две карточки и край третьей (решение пользователя 2026-12-23). --bleed — от края контента до края экрана,
-   такое же поле в конце ленты, чтобы последняя карточка вставала вровень с контентом */
-.rv-slider{--bleed:max(var(--pad),(100vw - var(--wrap))/2 + var(--pad))}
-.rv-slider .slider-track{grid-auto-columns:calc((100% - var(--sp-24))/2);margin-right:calc(-1*var(--bleed));padding-right:var(--bleed)}
-.sec:has(.rv-slider){overflow-x:clip}
-.rv-card{display:flex;flex-direction:column;gap:var(--sp-24);min-height:clamp(22rem,30vw,29rem);padding:var(--sp-40);position:relative;background:var(--surface)}
-/* кавычки: две плашки с фаской 45°, как в логотипе */
-.rv-card::before{content:"";width:clamp(3.5rem,6vw,5.5rem);aspect-ratio:10/7;margin-bottom:var(--sp-16);background:var(--link);
-  clip-path:polygon(0 0,43% 0,43% 62%,16.4% 100%,0 100%,0 0,57% 0,100% 0,100% 62%,73.4% 100%,57% 100%,57% 0)}
-.rv-stars{position:absolute;top:var(--sp-40);right:var(--sp-40);color:var(--link);display:flex;gap:2px;font-size:1.5rem}
-.rv-text{font-size:var(--h4-fluid);line-height:var(--lh);font-weight:var(--fw-medium);letter-spacing:-.015em}
-/* внизу карточки: слева логотип площадки (правее скоса, --bl в 09-brand.css), в правом углу дата */
-.rv-foot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem var(--sp-24);padding-left:max(0px,var(--cut-l)*.7 - var(--sp-40) + 0.5rem);font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
-.rv-src{display:block}
-.rv-logo{display:block;height:2rem;aspect-ratio:var(--ar);background:var(--text-primary);-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
-.rv-yandex{--ar:212/44;--m:url(yandex-maps.svg)}
-.rv-2gis{--ar:200/64;--m:url(2gis.svg)}
+.rv-slider .slider-track{grid-auto-columns:calc((100% - var(--sp-24))/2)}
+.rv-card{display:flex;flex-direction:column;gap:var(--sp-20);min-height:21.25rem;padding:var(--sp-32);border-radius:var(--r-card);background:var(--bg-alt)}
+.sec.alt .rv-card{background:var(--bg)}
+.rv-stars{display:flex;gap:2px;font-size:1.25rem}
+.rv-text{font-size:var(--fs-l);line-height:var(--lh-l);font-weight:var(--fw-medium)}
+.rv-foot{margin-top:auto;display:flex;justify-content:space-between;gap:var(--sp-16);font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
 .csi{display:flex;align-items:baseline;gap:0.5rem}
-.csi b{font-size:var(--h3-fluid)}
+.csi b{font-size:var(--num-csi)}
 
 /* ---------- Форма ---------- */
-/* форма — 6 правых колонок, поля в паре по 3; текст — 5 левых, шестая пустая */
-.lead-sec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-24);align-items:start}
-@container wrap (width > 55rem){.lead-sec > .it-body,.partner > .it-body{padding-right:var(--sp-40)}}
-@container wrap (width >= 66.75rem){.lead-sec > .it-body,.partner > .it-body{padding-right:var(--half-col)}}
-.phone-big{font-size:var(--h3-fluid);line-height:var(--lh-h);font-weight:var(--fw-head);letter-spacing:-.02em;color:var(--text-primary)}
-/* текст рядом с формой — три стиля: крупный заголовок, один стиль для подзаголовка, пунктов и подписи под телефоном, телефон бирюзовым (решение пользователя 2026-12-23) */
-.lead-sec :is(.it-body .lead,.it-body .check,.phone-box .caption){font-size:var(--fs-l);line-height:var(--lh-l);color:var(--text);max-width:34rem}
-.lead-sec .check{gap:0.75rem}
-/* галочка как в карточке МСГ «Сравнения» (.vs-list): тот же знак, размер, толщина и цвет (решение пользователя 2026-12-23) */
-.lead-sec .check li{padding-left:2.375rem}
-.lead-sec .check li::before{font-size:1.5rem;font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24;color:var(--link)}
-.lead-sec .phone-box{margin-top:var(--sp-48);gap:0.5rem}
-.lead-sec a.phone-big{color:var(--link);font-size:var(--h2-fluid);letter-spacing:-.045em;overflow-wrap:anywhere}
-.lead-sec .phone-box:has([href^=mailto]) a.phone-big{font-size:var(--h3-fluid);letter-spacing:-.02em}
+.lead-sec{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-64);align-items:start}
+.phone-big{font-size:var(--num-phone);line-height:var(--lh-h);font-weight:var(--fw-bold);color:var(--text-primary)}
 .phone-box{display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start}
 .form{display:grid;gap:0.875rem}
-/* форма секции — поля прямо на фоне секции, без карточки (--input): на синем тёмные плашки тона фона со скосом справа сверху, подпись внутри, снизу линия во всю ширину.
-   Линия в покое — приглушённый тон между синим и бирюзовым (смесь, а не прозрачность), у заполненного бирюзовая, у ошибки розовая. При наведении
-   поверх неё слева направо вырастает толстая бирюзовая, в фокусе она остаётся, а плашка белеет */
-.lead-sec .row2{gap:var(--sp-24)}
-.lead-sec .field{position:relative}
-.lead-sec .field > label{position:absolute;z-index:1;top:0.875rem;left:1.25rem;right:2rem;margin:0;line-height:var(--lh-s);color:var(--text-2);pointer-events:none}
-.lead-sec .field :is(input,textarea,select){--fc:1.25rem;border:0;border-bottom:2px solid color-mix(in srgb,var(--link) 45%,var(--surface));background-color:var(--input);color:var(--text);color-scheme:var(--scheme);font-size:var(--fs-l);font-weight:var(--fw-medium);
-  clip-path:polygon(0 0,calc(100% - var(--fc)) 0,100% var(--fc),100% 100%,0 100%);transition:background-color .15s,color .15s,border-color .15s}
-.lead-sec .field :is(input,select){height:5rem;padding:1.75rem 1.25rem 0}
-.lead-sec .field textarea{display:block;height:9rem;padding:2.75rem 1.25rem 1rem}
-.lead-sec .field select option{background:var(--field-bg);color:var(--field-text)}
-.lead-sec .field :is(input,textarea)::placeholder{color:var(--input-hint)}
-/* сетка — чтобы линия стояла у низа самого поля, а не под подсказкой или ошибкой */
-.lead-sec .field:has(> :is(input,textarea,select)){display:grid;grid-template-columns:minmax(0,1fr)}
-.lead-sec .field > :is(input,textarea,select){grid-area:1 / 1}
-.lead-sec .field:has(> :is(input,textarea,select))::after{content:"";position:relative;z-index:1;grid-area:1 / 1;align-self:end;height:6px;background:var(--link);pointer-events:none;transform:scaleX(0);transform-origin:0 0;transition:transform .2s cubic-bezier(.23,1,.32,1)}
-.lead-sec .field:has(> :is(input,textarea,select):focus)::after{transform:none}
-@media (hover:hover) and (pointer:fine){.lead-sec .field:has(> :is(input,textarea,select):hover)::after{transform:none;transition-duration:.35s}}
-.lead-sec .field.err:has(> :is(input,textarea,select))::after{content:none}
-.lead-sec .field :is(input,textarea):not(:placeholder-shown,[type=date]):valid{border-color:var(--link)}
-.lead-sec .field :is(input,textarea,select):focus{background-color:var(--field-bg);color:var(--field-text);color-scheme:light;border-color:var(--link);box-shadow:none}
-.lead-sec .field :is(input,textarea):focus::placeholder{color:var(--field-hint)}
-.lead-sec .field:focus-within > label,.lead-sec .field:focus-within > label i{color:var(--c-blue)}
-.lead-sec .field.err :is(input,textarea,select){border-color:var(--text-error);border-bottom-width:4px}
-.lead-sec .field.err:not(:focus-within) > label{color:var(--text-error)}
-.lead-sec .field .err-msg,.lead-sec .field .form-hint{margin-top:0.5rem}
-/* автозаполнение браузера не красит плашку в жёлтый */
-.lead-sec .field input:-webkit-autofill:not(:focus){-webkit-text-fill-color:var(--text);box-shadow:inset 0 0 0 5rem var(--input)}
-.lead-sec .field input:-webkit-autofill:focus{-webkit-text-fill-color:var(--field-text);box-shadow:inset 0 0 0 5rem var(--field-bg)}
-/* согласие слева, кнопка справа по размеру текста; в узкой форме — друг под другом */
-.lead-sec .form-wrap{container:lform / inline-size}
-.lead-sec .form{grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-24) var(--sp-40)}
-.lead-sec .form > *{grid-column:1 / -1}
-.lead-sec .form > .agree{grid-column:1}
-.lead-sec .form > .btn-block{grid-column:2;width:auto;padding-inline:2.5rem;align-self:start}
-@container lform (max-width:36rem){.lead-sec .form > :is(.agree,.btn-block){grid-column:1 / -1}.lead-sec .form > .btn-block{justify-self:start}}
-@container lform (max-width:24rem){.lead-sec .form > .btn-block{justify-self:stretch}}
-/* форма всегда на белой карточке с большим скосом (набор цветов белой темы — 01-base.css); снизу поле не меньше скоса: кнопка его не задевает */
-.form-card{background:var(--surface);color:var(--text);padding:var(--sp-40) var(--sp-40) calc(var(--cut-l) + 0.5rem)}
+.form-card{padding:var(--sp-40)}
 .field label{display:block;font-size:var(--fs-s);font-weight:var(--fw-medium);margin-bottom:0.375rem}
 .field label i{color:var(--text-link);font-style:normal}
-.field input,.field textarea{width:100%;height:3rem;border:1px solid var(--control);border-radius:0;padding:0 0.875rem;font:var(--fs-m) var(--font);letter-spacing:inherit;color:var(--field-text);background:var(--field-bg)}
+.field input,.field textarea{width:100%;height:3rem;border:1px solid var(--line);border-radius:var(--r-btn);padding:0 0.875rem;font:var(--fs-m) var(--font);color:var(--text-primary);background:var(--bg)}
 .field textarea{height:6rem;padding:0.75rem 0.875rem;resize:vertical}
-.field :is(input,textarea)::placeholder{color:var(--field-hint);opacity:1}
-.field input:focus,.field textarea:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .field.err input{border-color:var(--text-error)}
 .field .err-msg{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-error);margin-top:0.25rem} /* текст ошибки под полем, ставит app.js */
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:0.875rem}
-.agree{display:flex;gap:0.875rem;align-items:flex-start;cursor:pointer;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
-.agree span{padding-top:0.25rem}
-/* чекбокс — квадрат 28px со скосом, как планка логотипа. Пустой выглядит как поля той же формы: та же заливка (--cb-bg), цвет и толщина линии (--cb-line, --cb-w);
-   отмеченный залит цветом действия */
-.agree{--cb-bg:var(--field-bg);--cb-line:var(--control);--cb-w:1px}
-.lead-sec .agree{--cb-bg:var(--input);--cb-line:color-mix(in srgb,var(--link) 45%,var(--surface));--cb-w:2px}
-.agree input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:1.75rem;height:1.75rem;margin:0;cursor:pointer;
-  background:var(--cb-line);clip-path:polygon(.4375rem 0,100% 0,100% calc(100% - .4375rem),calc(100% - .4375rem) 100%,0 100%,0 .4375rem)}
-.agree input::before{--c:calc(.4375rem - .586*var(--cb-w));content:"";position:absolute;inset:var(--cb-w);background:var(--cb-bg);clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
-.agree:hover input{background:var(--action)}
-.agree input:checked,.agree input:checked::before{background:var(--action)}
-.agree input:checked::after{content:"check";position:absolute;inset:0;display:grid;place-items:center;font:normal 1.5rem/1 "Material Symbols Sharp";font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 600,"GRAD" 0,"opsz" 24;color:var(--on-action)}
-.agree input[aria-invalid=true]{background:var(--text-error)}
-.agree:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:0.375rem}
-.agree input:focus-visible{outline:0}
+.agree{display:flex;gap:0.625rem;align-items:flex-start;font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
+.agree input{margin-top:2px;width:1rem;height:1rem;accent-color:var(--accent);flex-shrink:0}
 .form-hint{font-size:var(--fs-s);line-height:var(--lh-s);color:var(--text-secondary)}
 .success{display:none;text-align:center;padding:var(--sp-24) 0.5rem;flex-direction:column;align-items:center;gap:0.75rem}
-.success .ok{width:4rem;height:4rem;background:var(--action);color:var(--on-action);display:flex;align-items:center;justify-content:center;font-size:1.875rem;font-weight:var(--fw-bold)}
+.success .ok{width:4rem;height:4rem;border-radius:50%;background:var(--accent-soft);color:var(--text-link);display:flex;align-items:center;justify-content:center;font-size:1.875rem;font-weight:var(--fw-bold)}
 .is-done > .form{display:none}
 .is-done > .success{display:flex}
 
 /* ---------- CTA ---------- */
 /* «Призыв к действию»: всё по центру карточки на подложке */
-.cta{display:flex;flex-direction:column;align-items:center;gap:var(--sp-16);padding:var(--sp-80) var(--sp-48);border-radius:var(--r-card);background:var(--card);text-align:center}
+.cta{display:flex;flex-direction:column;align-items:center;gap:var(--sp-16);padding:var(--sp-80) var(--sp-48);border-radius:var(--r-card);background:var(--bg-alt);text-align:center}
+.sec.alt .cta{background:var(--bg)}
 .cta .ico{font-size:3rem}
 
 .cta .btns{justify-content:center;margin-top:var(--sp-16)}
@@ -490,8 +279,7 @@ figure{margin:0}
 .cert-steps .step-n{width:2.25rem;height:2.25rem;font-size:var(--fs-s);flex-shrink:0}
 
 /* ---------- Партнёрам ---------- */
-/* текст — 5 колонок, шестая пустая (правило у .lead-sec), выгоды — 6 правых */
-.partner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-24);align-items:center}
+.partner{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--sp-64);align-items:center}
 .partner .grid{gap:var(--sp-16)}
 .pt{display:flex;gap:0.875rem;align-items:flex-start}
 .pt .ico{font-size:1.5rem}
@@ -500,16 +288,12 @@ figure{margin:0}
 
 /* ---------- Текст ---------- */
 /* отступы в тексте — в долях высоты строки (lh): между абзацами 2/3 строки, перед подзаголовком ещё полстроки, между пунктами списка четверть */
-.rich{max-width:55rem;margin-inline:auto;display:grid;gap:.67lh;color:var(--text-primary)} /* текст основным цветом, серым — подписи и сноски */
+.rich{max-width:55rem;margin:0 auto;display:grid;gap:.67lh;color:var(--text-primary)} /* текст основным цветом, серым — подписи и сноски */
 .rich > p{max-width:var(--measure)}
-/* колонка текста по центру на чётном числе колонок сетки: 6, на экране поменьше 8, ещё уже 10 */
-@container wrap (width > 55rem){.wrap > .rich{max-width:var(--col-10)}}
-@container wrap (width >= 66.75rem){.wrap > .rich{max-width:var(--col-8)}}
-@container wrap (width >= 89.5rem){.wrap > .rich{max-width:var(--col-6)}}
 .rich h1,.rich h2,.rich h3,.rich h4{color:var(--text-primary)}
 .rich h3{margin-top:.5lh}
 .rich ul,.rich ol{margin:0;padding-left:1.375rem;display:grid;gap:.25lh}
-.rich blockquote{margin:0.5rem 0;padding:0.5rem 0 0.5rem var(--sp-24);border-left:3px solid var(--text);font-size:var(--fs-l);line-height:var(--lh-l);color:var(--text-primary)}
+.rich blockquote{margin:0.5rem 0;padding:0.5rem 0 0.5rem var(--sp-24);border-left:3px solid var(--ink);font-size:var(--fs-l);line-height:var(--lh-l);color:var(--text-primary)}
 /* элементы статьи (шаблон article): перед подзаголовком отступ больше, чем после, — заголовок относится к своему тексту */
 .rich h2{margin-top:1lh}
 .rich .h3{margin-top:.5lh} /* h2 размером h3: разделы документа без заголовков второго уровня (согласие, политика) */
@@ -529,6 +313,7 @@ figure{margin:0}
 .rich .dtable,.rich .acc{margin:0}
 
 /* ---------- Примечание ---------- */
-.note{display:flex;gap:0.875rem;align-items:flex-start;padding:var(--sp-16) var(--sp-20);border-radius:var(--r-card);background:var(--card);color:var(--text-secondary)}
+.note{display:flex;gap:0.875rem;align-items:flex-start;padding:var(--sp-16) var(--sp-20);border-radius:var(--r-card);background:var(--bg-alt);color:var(--text-secondary)}
+.sec.alt .note{background:var(--bg)}
 .note .ico{font-size:1.25rem;line-height:1.375rem}
-.note.warn{background:var(--surface);border:1.5px solid var(--control)}
+.note.warn{background:var(--bg);border:1.5px solid var(--border-strong)}

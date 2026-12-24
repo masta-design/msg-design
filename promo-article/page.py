@@ -42,6 +42,6 @@ def p_offer():
         + '<h2>Документы</h2>' + docs
         + '<h2>Вопросы и ответы</h2>' + qa)
     # «Другие акции»: другие акции и ссылка «Все акции» (у новости — «Читайте также» и «Все новости»)
-    more = img_cards(OFFERS_CLIENTS[1:4], demo=True, tease=True, alt=True,
+    more = img_cards(OFFERS_CLIENTS[1:4], demo=True, alt=True,
                      h=head('Другие акции', right='<a class="link-more" href="%s">Все акции %s</a>' % (L('promo'), I('chevron_right'))))
     return h + body + more

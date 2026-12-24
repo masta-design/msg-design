@@ -43,6 +43,6 @@ def p_article():
         + '<h2>Документы</h2>' + docs
         + '<h2>Вопросы и ответы</h2>' + qa)
     # «Читайте также»: другие новости и ссылка «Все новости» (у акции — «Другие акции», шаблон promo-article)
-    more = img_cards(NEWS[1:4], demo=True, tease=True, alt=True,
+    more = img_cards(NEWS[1:4], demo=True, alt=True,
                      h=head('Читайте также', right='<a class="link-more" href="%s">Все новости %s</a>' % (L('news'), I('chevron_right'))))
     return h + body + more
