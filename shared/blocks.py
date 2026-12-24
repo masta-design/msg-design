@@ -21,7 +21,8 @@ FOLDERS = {'home': 'home', 'services': 'our-services', 'realty': 'real-estate', 
            'acceptance': 'acceptance', 'appraisal': 'appraisal', 'blocks': 'library', 'components': 'components', 'consent': 'consent',
            'privacy': 'privacy', 'stub': 'stub',
            # сервисы для авто и для жизни
-           'auto': 'auto', 'roadside': 'roadside', 'drive': 'drive-benefit', 'tires': 'tires-wheels',
+           'auto': 'auto', 'roadside': 'roadside', 'lawyer': 'auto-lawyer', 'mechanic': 'auto-mechanic', 'commissioner': 'accident-commissioner',
+           'drive': 'drive-benefit', 'tires': 'tires-wheels',
            'life': 'life', 'fin': 'financial-defender', 'multi': 'multi-protection', 'expert': 'personal-expert', 'legal': 'legal',
            # клиентам, партнёрам, информация, акции
            'howto': 'how-to-get', 'faq': 'faq', 'sales': 'sales-partner', 'contractor': 'contractor',
@@ -38,7 +39,7 @@ def L(name, anchor=''):
 
 # какие дополнительные поля нужны в заявке на сервис (см. EXTRA_FIELDS)
 SERVICE_FIELDS = {'Домовой сервис': ['city'], 'Чекап недвижимости': ['city'], 'Приёмка от застройщика': ['city', 'area', 'keys'],
-                  'Оценка недвижимости': ['city', 'bank'], 'Техпомощь на дороге': ['city'], 'Рули с выгодой': ['city'],
+                  'Оценка недвижимости': ['city', 'bank'], 'Техпомощь на дороге': ['city'], 'Аварийный комиссар': ['city'], 'Рули с выгодой': ['city'],
                   'Гарантия на шины и диски': ['city'], 'Шиномонтаж': ['city']}
 
 

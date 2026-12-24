@@ -19,7 +19,7 @@ def p_main():
         dict(img='мастер за работой в квартире, 3:2', title='Для недвижимости', href=L('realty'),
              links=svc_links(['home-service', 'checkup', 'acceptance', 'appraisal'])),
         dict(img='эвакуатор на трассе, 3:2', title='Для авто', href=L('auto'),
-             links=svc_links(['tech', 'drive', 'tires'])),
+             links=svc_links(['tech', 'lawyer', 'mechanic', 'commissioner', 'drive', 'tires'])),
         dict(img='консультация юриста по видеосвязи, 3:2', title='Для жизни', href=L('life'),
              links=svc_links(['fin', 'multi', 'expert', 'legal'])),
     ], id='directions', h=head('Все сервисы по направлениям', right='<a class="link-more" href="%s">Весь каталог <i class="ms" data-i="chevron_right" aria-hidden="true"></i></a>' % L('services')))
