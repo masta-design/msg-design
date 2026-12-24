@@ -423,7 +423,7 @@
     if (!list.length) {
       var none = document.createElement('div'), p = document.createElement('p'), act = sec.querySelector('.geo-btn .btn');
       none.className = 'geo-hit geo-none';
-      p.textContent = 'В этом городе услуги нет';
+      p.textContent = sec.querySelector('[data-geo-find]').getAttribute('data-none') || 'В этом городе услуги нет';
       none.appendChild(p);
       if (act) none.appendChild(act.cloneNode(true));
       res.appendChild(none);

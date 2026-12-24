@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import blocks as B
+from cities import TIRES
 from blocks import (I, L, M, ph, head, sec, btn, check_list, hero, hero_banner, hero_banner_price, subnav, img_cards, img_text, tariff_table, data_table, vs_table, accordion, steps,
                     geography, gallery, reviews, documents, lead_form, cta, partner_block, partners_slider,
                     rich_text, note_block, ann, modal_html,
@@ -91,7 +92,7 @@ def hx_contacts():
             '<p class="caption">Круглосуточно, бесплатно по России</p>'
             '<a class="btn btn-primary hx-cont-call" href="tel:%s">%sПозвонить</a>'
             '<div class="hx-cont-dl">'
-            '<p><a href="mailto:customer_support@finsbroker.ru">customer_support@<wbr>finsbroker.ru</a></p>'
+            '<p><a href="mailto:info@msgrf.ru">info@msgrf.ru</a></p>'
             '<p class="hx-msgr"><a href="#" aria-label="MAX">%s</a></p>'
             '<p>ул. Тверская, д. 16, стр. 1, БЦ «Галерея Актёр», офис Б-804<br>Будни, 09:00–18:00</p>'
             '</div>%s</div>' % (I('close'), PHONE_TEL, PHONE, PHONE_TEL, I('call'), BRAND_MAX, hx_all('Все контакты', 'contacts')))
@@ -201,7 +202,7 @@ def footer(active='', page=''):
                              ('Сервисы для жизни', L('life')), ('Акции', L('promo'))]),
         col('Клиентам', links(NAV_CLIENTS)), col('Партнёрам', links(NAV_PARTNERS)), col('Информация', links(NAV_INFO))])
     contacts = ('<div class="ftr-contacts"><h2 class="ftr-h">Контакты</h2><ul class="plain"><li><a class="ftr-tel" href="tel:%s">%s</a></li>'
-                '<li><a href="mailto:customer_support@finsbroker.ru">customer_support@<wbr>finsbroker.ru</a></li></ul>%s</div>' % (PHONE_TEL, PHONE, lead_btn(active, page, 'secondary')))
+                '<li><a href="mailto:info@msgrf.ru">info@msgrf.ru</a></li></ul>%s</div>' % (PHONE_TEL, PHONE, lead_btn(active, page, 'secondary')))
     legal = ''.join('<li><a href="%s">%s</a></li>' % x for x in [(L('privacy'), 'Политика обработки персональных данных'),
                                                                  (L('consent'), 'Согласие на обработку персональных данных'),
                                                                  (L('blocks'), 'Библиотека секций (для команды)'),
@@ -365,6 +366,13 @@ def partner_card():
 REALTY_CITIES = ['Воронеж', 'Екатеринбург', 'Ижевск', 'Казань', 'Краснодар', 'Москва и область', 'Нижний Новгород', 'Новосибирск',
                  'Омск', 'Пенза', 'Ростов-на-Дону', 'Рязань', 'Санкт-Петербург', 'Саратов', 'Тверь', 'Тула', 'Тюмень', 'Ульяновск',
                  'Челябинск', 'Ярославль']
+
+
+def geo_russia(service, lead, none, note=None, alt=False):
+    """Города у сервисов, которые работают по всей России: поиск и тот же список, что у «Гарантии на шины и диски»."""
+    return B.geography(TIRES, 'Работаем по всей России', lead, note=note, id='geo', alt=alt, search=True, data='russia', none=none,
+                       button=btn('Спросить о моём городе', '#', 'secondary', M('ask', service, fields=['city'])),
+                       pick=btn('Оформить сервис', '#', 'primary', M('buy', service), sm=True))
 
 
 def partners_std(alt=False, button=True, bare=False):

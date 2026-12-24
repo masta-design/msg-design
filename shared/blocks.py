@@ -600,7 +600,7 @@ def yes_no(yes, no, titles=('Входит', 'Не входит'), h=None, note=N
 CITY_DATA = {}
 
 
-def geography(groups, title, lead=None, note=None, id=None, alt=False, button=None, search=False, pick=None, data=None):
+def geography(groups, title, lead=None, note=None, id=None, alt=False, button=None, search=False, pick=None, data=None, none=None):
     """Где доступна услуга. Слева заголовок, подзаголовок, сноска, кнопка и карточка выбранного города; справа поле поиска,
     вкладки услуг (если групп несколько) и города в три узкие колонки.
     groups — список городов или [(название, [города]), ...]: тогда вкладки-чипы с числом городов.
@@ -610,7 +610,8 @@ def geography(groups, title, lead=None, note=None, id=None, alt=False, button=No
     pick (нужен search=True) — кнопка заявки для карточки города: города в списке кликабельные, клик открывает ту же карточку, что и поиск;
     выбранный город синий с крестиком, второй клик снимает выбор и закрывает карточку.
     data — ключ для длинных списков (сотни городов): города не пишутся в страницу, а лежат в shared/assets/cities.js
-    (window.MSG_CITIES['<ключ>-<номер вкладки>']), список заполняет app.js. Файл подключается обычным <script>, поэтому работает и без сервера."""
+    (window.MSG_CITIES['<ключ>-<номер вкладки>']), список заполняет app.js. Файл подключается обычным <script>, поэтому работает и без сервера.
+    none — ответ поиска, если города нет в списке (по умолчанию «В этом городе услуги нет»): для сервисов, которые работают по всей России."""
     li = '<li><button type="button" data-city aria-pressed="false">%s</button></li>' if pick else '<li>%s</li>'
 
     def cities(items, k=0):
@@ -622,8 +623,8 @@ def geography(groups, title, lead=None, note=None, id=None, alt=False, button=No
         else:
             ul = '<ul class="plain cities geo-cities%s">%s</ul>' % (' more' if many else '', ''.join(li % c for c in items))
         return '<div class="geo-scroll">%s</div>%s' % (ul, more)
-    find = ('<div class="field geo-find"><input type="search" autocomplete="off" aria-label="Найти город" placeholder="Найти город" data-geo-find>'
-            '%s</div>' % I('search')) if search else ''
+    find = ('<div class="field geo-find"><input type="search" autocomplete="off" aria-label="Найти город" placeholder="Найти город" data-geo-find%s>'
+            '%s</div>' % (' data-none="%s"' % none if none else '', I('search'))) if search else ''
     res = '<div class="geo-res" aria-live="polite"></div>' if search else ''
     res += '<template class="geo-pick">%s</template>' % pick if pick else ''
     n = '<p class="note-foot">%s</p>' % note if note else ''

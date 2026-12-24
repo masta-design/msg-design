@@ -18,7 +18,7 @@ def p_contacts():
             '<a class="tariff-price ct-tel" href="tel:%s">%s</a>' % (PHONE_TEL, PHONE),
             'Приготовьте номер сертификата, ФИО и телефон.', btn('Получить помощь', '#', 'primary', M('cert')))
     messengers = [('MAX', '#', BRAND_MAX)]  # единственный мессенджер (ответ клиента от 16.12.2026); ссылка на аккаунт пока неизвестна
-    topics = [dict(title='Поддержка клиентов', text='Вопросы по сертификату и услугам.', mail='customer_support@finsbroker.ru'),
+    topics = [dict(title='Поддержка клиентов', text='Вопросы по сертификату и услугам.', mail='info@msgrf.ru'),
               dict(title='Общие вопросы', text='Официальные обращения в компанию.', mail='info@msgrf.ru'),
               dict(title='Партнёрам и исполнителям', text='Сервисный отдел МСГ.', mail=B.PARTNER_MAIL),
               dict(title='Документы', text='Правовая информация по всем сервисам.', link=('Правила и оферты', L('docs')))]

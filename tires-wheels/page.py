@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Страница «Гарантия на шины и диски»."""
 import blocks as B
-from blocks import I, M, btn, connect, data_table, head, hero_banner_price, icon_cards, img_text, lead_form, subnav, yes_no
+from blocks import I, M, btn, connect, data_table, geography, head, hero_banner_price, icon_cards, img_text, lead_form, subnav, yes_no
+from cities import TIRES
 from common import docs_offer, faq, related, why
 
 
@@ -13,7 +14,7 @@ def p_tires():
                       bullets=['Ремонт на месте или в шиномонтаже', 'Замена шины и диска', 'Эвакуация до шиномонтажного центра'],
                       buttons=[btn('Оформить сервис', '#', 'primary', M('buy', S))],
                       img='мастер осматривает повреждённую шину, 4:3')
-    sn = subnav([('situations', 'Когда поможет'), ('scope', 'Что входит'), ('limits', 'Лимиты'), ('terms', 'Условия'), ('comp', 'Компенсация'), ('tirefit', 'Шиномонтаж'), ('connect', 'Как подключить'), ('faq', 'Вопросы'), ('docs', 'Документы')], S)
+    sn = subnav([('situations', 'Когда поможет'), ('scope', 'Что входит'), ('limits', 'Лимиты'), ('terms', 'Условия'), ('comp', 'Компенсация'), ('tirefit', 'Шиномонтаж'), ('geo', 'Города'), ('connect', 'Как подключить'), ('faq', 'Вопросы'), ('docs', 'Документы')], S)
     sit = icon_cards([
         (I('support'), 'Повреждена шина', ['Прокол или порез', 'Ремонт невозможен, нужна новая шина']),
         (I('trip_origin'), 'Повреждён диск', ['Диск погнут после ямы', 'Нужна замена на такой же']),
@@ -49,6 +50,9 @@ def p_tires():
                   'балансировка колеса в шиномонтаже, 4:3', side='right',
                   bullets=['Снятие и установка любых покрышек и дисков', 'Балансировка', 'Установка нормативного давления в шинах', 'Диспетчерская служба 24/7 без ограничений'],
                   button=btn('Уточнить условия', '#', 'secondary', M('buy', 'Шиномонтаж')), id='tirefit')
+    geo = geography(TIRES, 'Города обслуживания', 'Ремонт шин и дисков и эвакуация доступны в %d городах' % len(TIRES), id='geo', alt=True, search=True, data='russia',
+                    button=btn('Спросить о моём городе', '#', 'secondary', M('ask', S, fields=['city'])),
+                    pick=btn('Оформить сервис', '#', 'primary', M('buy', S), sm=True))
     cn = connect(S, buy=[B.BUY_STEPS[0], ('Обсудите условия', 'Назовём точную цену. Правила есть в <a href="#docs">документах</a>.'), B.BUY_STEPS[2], B.BUY_STEPS[3]],
                  use=[('Позвоните или оставьте заявку', 'Колл-центр работает 24/7.'), ('Опишите повреждение', 'Назовите номер сертификата, ФИО и телефон, приготовьте фото колеса.'),
                       ('Получите решение', 'Ремонт на месте, запись в шиномонтаж или эвакуация.'), ('Заберите автомобиль', 'С отремонтированным или новым колесом.')])
@@ -65,6 +69,6 @@ def p_tires():
               ('Куда отвезут автомобиль?', 'В ближайший шиномонтажный центр партнёра МСГ.'),
               ('Чем программа отличается от «Шиномонтажа»?', 'По «Шиномонтажу» сменим и отбалансируем колёса клиентам с КАСКО. «Гарантия на шины и диски» нужна, когда колесо повреждено.')],
              id='faq', title='Вопросы и ответы', service=S)
-    return (h + sn + sit + inc + lm + tr + it + tf + cn + wy + fq + docs_offer('tires')
+    return (h + sn + sit + inc + lm + tr + it + tf + geo + cn + wy + fq + docs_offer('tires')
             + related(['tech', 'drive'], alt=True, group='auto')
             + lead_form('Оформить Гарантию на шины и диски', 'Оставьте контакты, и мы расскажем условия для ваших шин и дисков.', service=S, alt=True))
